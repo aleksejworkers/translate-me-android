@@ -1,0 +1,48 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val versions = Properties().apply { rootProject.file("scripts/versions.env").inputStream().use(::load) }
+
+android {
+    namespace = "app.translateme"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "app.translateme"
+        minSdk = versions.getProperty("MIN_SDK").toInt()
+        targetSdk = 36
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = "0.1.0"
+        ndk { abiFilters += "arm64-v8a" }
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint { warningsAsErrors = false }
+}
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
+dependencies {
+    // Downloaded by scripts/fetch-native.sh with a SHA-256 check.
+    implementation(files("libs/sherpa-onnx-${versions.getProperty("SHERPA_VERSION")}.aar"))
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation(platform("androidx.compose:compose-bom:2025.12.00"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.12.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517") // android.jar only has stubs of org.json
+}

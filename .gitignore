@@ -13,3 +13,7 @@ target/
 *.onnx
 *.tzf
 *.tzf.gz
+native/third_party/
+native/mt/build*/
+app/src/main/jniLibs/
+app/libs/

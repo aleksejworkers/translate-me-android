@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Translate-me</string>
+    <string name="models_needed">Speech and translation models have to be downloaded once: %1$d MB. Wi-Fi is recommended.</string>
+    <string name="download">Download</string>
+    <string name="retry">Retry</string>
+    <string name="downloading">Downloading: %1$d of %2$d MB</string>
+    <string name="test_hint">Engine check: the phone speaks the phrase to itself, recognizes, translates and says the translation.</string>
+    <string name="phrase">Phrase</string>
+    <string name="sample_ru" translatable="false">Здравствуйте, я хотел бы забронировать номер на две ночи.</string>
+    <string name="sample_en" translatable="false">Hello, I would like to book a room for two nights.</string>
+    <string name="run">Check</string>
+    <string name="running">Working…</string>
+    <string name="recognized">Recognized: %1$s</string>
+    <string name="detected">Language: %1$s, confidence %2$.2f</string>
+    <string name="no_speech">Language: no speech found</string>
+    <string name="timing">%1$s: %2$d ms</string>
+    <string name="share_log">Share log</string>
+    <string name="error_space">%1$d MB more is needed. Free up space and tap Retry.</string>
+    <string name="error_network">The download did not finish. Check the connection and try again: it will continue where it stopped.</string>
+    <string name="error_other">Something went wrong: %1$s. Share the log to report it.</string>
+</resources>

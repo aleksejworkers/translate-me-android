@@ -1,0 +1,20 @@
+[package]
+name = "translate_asr"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = { version = "0.21", default-features = false }
+# Fetched by scripts/fetch-native.sh at a pinned commit; a git dependency would clone >1 GB of models.
+tinyasr = { path = "../third_party/tinyasr", features = ["c-api"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "asr/en-ru-uk.tzf",
+      "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/en-ru-uk.tzf.gz",
+      "size": 33400935,
+      "sha256": "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+      "unpack": "gz",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "asr/tinylid.bin",
+      "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/tinylid.bin.gz",
+      "size": 3878012,
+      "sha256": "3c5a84e8ef21c8245f07a9fe1f3ea2c0bf1366b2a2db7ecc26668d491ecf8e79",
+      "unpack": "gz",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "asr/silero_vad.onnx",
+      "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/silero_vad.onnx.gz",
+      "size": 1936861,
+      "sha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+      "unpack": "gz",
+      "license": "MIT"
+    },
+    {
+      "path": "mt/enru/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ru/retrain_base-memory_KJ23-iDVTcymG1ZldWY17w/exported/model.enru.intgemm.alphas.bin.gz",
+      "size": 21988864,
+      "sha256": "e766bc83434f4a9ff4110abe5450043a62cd402c6a7a8bca5e3e4d83b408dcb4",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/enru/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ru/retrain_base-memory_KJ23-iDVTcymG1ZldWY17w/exported/lex.50.50.enru.s2t.bin.gz",
+      "size": 1378563,
+      "sha256": "9c111984d8207f8dc6b9dd5c17ab4d18042f7c0e34105a09a35909538facc958",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/enru/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ru/retrain_base-memory_KJ23-iDVTcymG1ZldWY17w/exported/vocab.enru.spm.gz",
+      "size": 419005,
+      "sha256": "9aa498dce5d27c02ac998c646c51a7475a421500ecdbbd1dff9ff3e77e64b21c",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/ruen/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/ru-en/next26_RSpwfHrcSUC_rKTnhOEXzw/exported/model.ruen.intgemm.alphas.bin.gz",
+      "size": 22805722,
+      "sha256": "1dc70ffc7dce84d46ad13b8c1908c46f0dfbf4e2ed1daaffb8b8b04315e00aa3",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/ruen/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/ru-en/next26_RSpwfHrcSUC_rKTnhOEXzw/exported/lex.50.50.ruen.s2t.bin.gz",
+      "size": 2139703,
+      "sha256": "012674431e3a248e5f647e88e254331eca37f661960ea82ceb93dab78850ccd8",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/ruen/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/ru-en/next26_RSpwfHrcSUC_rKTnhOEXzw/exported/vocab.ruen.spm.gz",
+      "size": 441622,
+      "sha256": "20f7d8032b12a7c1bba99784fca60ccf1d49e782f3cad8791e8cf0c2063b334c",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "tts/ru",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-denis-medium-int8.tar.bz2",
+      "size": 21058905,
+      "sha256": "d710e29eb7854c42461d16d65d3cef753cc559639ca75806edc75ba71f23af66",
+      "unpack": "tar.bz2",
+      "license": "CC0-1.0 (dataset)"
+    },
+    {
+      "path": "tts/en",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
+      "size": 21090429,
+      "sha256": "24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b",
+      "unpack": "tar.bz2",
+      "license": "Public domain (dataset)"
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 | Распознавание, язык, детектор речи | tinyasr, Rust, наша обёртка-crate с JNI |
 | Перевод | Bergamot, C++, наша обёртка с JNI |
 | Озвучка | sherpa-onnx **1.13.8**, готовый AAR |
+| Звонки (этап 3) | SIP, кандидат — PJSIP |
 | Настройки / история | DataStore / Room |
 | Сборка | Gradle (Kotlin DSL), cargo-ndk, CMake, GitHub Actions |
 
@@ -18,37 +19,25 @@
 ## Структура репозитория
 
 ```
-app/                 экран разговора, загрузка, настройки, лог
-core/audio/          микрофон, эхоподавление, воспроизведение
-core/pipeline/       конечный автомат диалога, интерфейсы движков
-core/models/         ModelDownloader, манифест, проверка SHA-256
-core/log/            файловый лог и его экспорт
-engine/asr/          Kotlin-обёртка tinyasr
-engine/mt/           Kotlin-обёртка Bergamot
-engine/tts/          обёртка sherpa-onnx и запасной системный TTS
-native/asr/          Rust crate (cdylib) поверх tinyasr
-native/mt/           C++ JNI поверх bergamot-translator (submodule)
-.github/workflows/   сборка, проверки, выпуск
+app/src/main/java/app/translateme/
+  engine/            интерфейсы движков и их обёртки
+  models/            манифест и загрузчик моделей
+  pipeline/          цепочка перевода, позже автомат диалога
+  log/               файловый лог
+app/src/main/assets/models.json   адреса и SHA-256 моделей
+native/asr/          Rust, JNI поверх tinyasr
+native/mt/           C++, JNI поверх Bergamot, и проверка из командной строки
+scripts/             закреплённые версии, загрузка исходников, нативная сборка
+.github/workflows/   сборка и проверки
 ```
+
+Пока это один Gradle-модуль с пакетами. Делить на модули будем, когда это ускорит сборку или понадобится для звонков.
 
 ## Интерфейсы движков
 
 Конвейер знает только эти интерфейсы. Любой движок можно заменить или подставить заглушку в тестах.
 
-```kotlin
-interface SpeechRecognizer {
-    fun open(language: Language): RecognitionSession   // ровно один язык на сессию
-}
-interface RecognitionSession : AutoCloseable {
-    fun push(pcm: FloatArray): List<AsrEvent>          // Partial, Commit, EndOfUtterance
-    fun finish(): List<AsrEvent>
-}
-interface LanguageDetector {
-    fun detect(pcm: FloatArray, candidates: List<Language>): Detection?  // язык и уверенность
-}
-interface Translator { suspend fun translate(text: String, from: Language, to: Language): String }
-interface SpeechSynthesizer { suspend fun synthesize(text: String, language: Language): Pcm }
-```
+Код: [Engines.kt](../app/src/main/java/app/translateme/engine/Engines.kt) — `SpeechRecognizer`, `LanguageDetector`, `Translator`, `SpeechSynthesizer`.
 
 ## Поток разговора
 
@@ -71,7 +60,7 @@ Listening ──речь──▶ Recognizing ──конец фразы──�
 
 1. Читает вшитый в APK `models.json`.
 2. Проверяет свободное место с учётом распаковки.
-3. Качает во временный файл с докачкой (HTTP Range) через WorkManager.
+3. Качает во временный файл с докачкой (HTTP Range). Пока только при открытом приложении; фоновая загрузка — позже.
 4. Сверяет SHA-256 **до** распаковки. При несовпадении файл удаляется, пользователь видит ошибку.
 5. Распаковывает во временную папку, отвергая пути за её пределами, и атомарно переименовывает в `filesDir/models/<id>/<версия>/`.
 6. Модель считается установленной, только если на месте файл-метка.
@@ -89,17 +78,16 @@ Listening ──речь──▶ Recognizing ──конец фразы──�
 
 | Workflow | Когда | Что делает |
 |---|---|---|
-| `ci.yml` | каждый push | проверки стиля, юнит-тесты, нативные библиотеки, debug-APK как артефакт |
-| `models.yml` | вручную | скачивает модели из источников, проверяет, считает SHA-256, выкладывает релиз `models-vN` |
-| `release.yml` | тег `v*` | подписанный APK в GitHub Release |
+| `ci.yml` | каждый push | нативные библиотеки, юнит-тесты, lint, debug-APK как артефакт |
+| `release.yml` (этап 5) | тег `v*` | подписанный APK в GitHub Release |
 
-- Нативные библиотеки собираются отдельными заданиями и кешируются по коммиту исходников и версии NDK.
-- Версии NDK, Rust, sherpa-onnx и коммиты tinyasr и Bergamot зафиксированы.
+- Нативные библиотеки кешируются: пересборка нужна, только если изменились `native/` или `scripts/`.
+- Версии NDK, sherpa-onnx и коммиты tinyasr и Bergamot закреплены в `scripts/versions.env`.
 - Проверяем выравнивание `.so` на 16 КБ: этого требуют новые версии Android.
 - Ключ подписи хранится в GitHub Secrets и в репозиторий не попадает.
 
 ## Тесты
 
 - Юнит-тесты: автомат диалога на заглушках, загрузчик (обрыв, неверная сумма, нехватка места).
-- Нативные тесты на Linux в CI: набор WAV → распознанный текст, язык, перевод.
+- Перевод без телефона: `translate_cli`, собранный под arm64, запускается через `qemu-aarch64`.
 - На реальном телефоне: задержка, память, нагрев, эхо. Эмулятор для этого не годится.
