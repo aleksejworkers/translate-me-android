@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.translateme.call.CallProbeScreen
 import app.translateme.engine.Language
 import app.translateme.pipeline.ChainResult
 
@@ -57,11 +58,18 @@ class MainActivity : ComponentActivity() {
                             is UiState.Downloading -> Downloading(state)
                             is UiState.Ready -> TestScreen(state, model::run)
                         }
+                        CallProbeScreen(model.callProbe, model::checkCall)
                         TextButton(onClick = ::shareLog) { Text(stringResource(R.string.share_log)) }
                     }
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The user comes back from installing or starting Shizuku.
+        model.callProbe.refresh()
     }
 
     private fun shareLog() {

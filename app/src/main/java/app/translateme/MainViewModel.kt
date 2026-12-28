@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.translateme.call.CallProbe
+import app.translateme.call.toPcm16
 import app.translateme.engine.Bergamot
 import app.translateme.engine.Language
 import app.translateme.engine.Pcm
@@ -57,6 +59,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     var state by mutableStateOf<UiState>(if (models.isReady()) UiState.Ready() else UiState.NeedModels(models.totalBytes))
         private set
+
+    val callProbe = CallProbe(app, log)
 
     init {
         log.write("app", "start ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.SDK_INT}")
@@ -108,6 +112,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** The spoken phrase is a bonus: without the models the other side hears only the beeps. */
+    fun checkCall(phrase: String) {
+        if (!callProbe.begin()) return
+        viewModelScope.launch {
+            val speech = if (!models.isReady()) ByteArray(0) else try {
+                withContext(engineThread) {
+                    PiperTts(models.file("tts/${Language.RU.code}"), THREADS).use { it.synthesize(phrase).resampled(CallProbe.SAMPLE_RATE).toPcm16() }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.write("call", "no test phrase", e)
+                ByteArray(0)
+            }
+            callProbe.start(speech)
+        }
+    }
+
     private fun load(): ChainTest {
         val start = System.nanoTime()
         val vad = models.file("asr/silero_vad.onnx")
@@ -142,6 +164,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        callProbe.close()
         track?.release()
         engineThread.close()
     }

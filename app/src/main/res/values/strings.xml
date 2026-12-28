@@ -19,4 +19,37 @@
     <string name="error_space">%1$d MB more is needed. Free up space and tap Retry.</string>
     <string name="error_network">The download did not finish. Check the connection and try again: it will continue where it stopped.</string>
     <string name="error_other">Something went wrong: %1$s. Share the log to report it.</string>
+    <string name="call_title">Ordinary call check</string>
+    <string name="call_intro">Checks whether this phone lets the app hear an ordinary call and speak into it. Only loudness is measured: nothing is recorded or sent.</string>
+    <string name="call_old_android">This check needs Android 12 or newer.</string>
+    <string name="call_install">1. Install the free Shizuku app.\n2. Start it by following its instructions (wireless debugging).\n3. Come back here.</string>
+    <string name="call_install_button">Get Shizuku</string>
+    <string name="call_not_running">Shizuku is installed but not running. Open it and start it through wireless debugging, then come back here.</string>
+    <string name="call_open_shizuku">Open Shizuku</string>
+    <string name="call_old_shizuku">This Shizuku version is too old. Update it to version 13 or newer.</string>
+    <string name="call_permission">Shizuku is running. Allow Translate-me to use it.</string>
+    <string name="call_denied">Access was denied. Open Shizuku and allow Translate-me in its app list.</string>
+    <string name="call_allow">Allow</string>
+    <string name="call_ready">Call someone you know, warn them about the check and turn on the speaker. During the call return here and press the button. It takes less than a minute.</string>
+    <string name="call_check">Check the call</string>
+    <string name="call_connecting">Getting ready…</string>
+    <string name="call_stage_listen">Ask the other person to count aloud to twenty. Keep silent yourself.</string>
+    <string name="call_stage_play">Both keep silent. The other person should count the beeps.</string>
+    <string name="call_stage_speak">Now count aloud to twenty yourself. The other person keeps silent.</string>
+    <string name="call_stop">Stop</string>
+    <string name="call_no_call">There is no active call. Make an ordinary call first, wait for an answer, then press the button.</string>
+    <string name="call_failed">The check stopped: %1$s</string>
+    <string name="call_hears_peer">The app hears the other person: %1$s</string>
+    <string name="call_hears_you">The app hears you: %1$s</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="call_question">What did the other person hear?</string>
+    <string name="call_heard_one">One beep</string>
+    <string name="call_heard_two">Two beeps in a row</string>
+    <string name="call_heard_both">First one, then two</string>
+    <string name="call_heard_none">Nothing</string>
+    <string name="call_thanks">Thank you. Now press Share log and send the log to the developer.</string>
+    <string name="call_debugging">Banking apps may object to debugging. After the check turn off Developer options. Before the next check turn them on and start Shizuku again.</string>
+    <string name="call_debugging_button">Developer options</string>
+    <string name="call_phrase" translatable="false">Здравствуйте! Это проверка переводчика.</string>
 </resources>
