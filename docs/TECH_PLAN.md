@@ -10,7 +10,7 @@
 | Распознавание, язык, детектор речи | tinyasr, Rust, наша обёртка-crate с JNI |
 | Перевод | Bergamot, C++, наша обёртка с JNI |
 | Озвучка | sherpa-onnx **1.13.8**, готовый AAR |
-| Звонки (этапы 3–4) | TDLib + NTgCalls для Telegram, затем Bluetooth-адаптер на ESP32; SIP — запасной |
+| Звонки (этапы 3–4) | сначала проба Shizuku; TDLib + NTgCalls для Telegram, затем Bluetooth-адаптер на ESP32; SIP — запасной |
 | Настройки / история | DataStore / Room |
 | Сборка | Gradle (Kotlin DSL), cargo-ndk, CMake, GitHub Actions |
 
