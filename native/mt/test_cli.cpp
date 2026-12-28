@@ -3,6 +3,13 @@
 
 #include "translator.h"
 
+#ifdef __ANDROID__
+// The static check has no liblog; engine messages are not needed there.
+#include <cstdarg>
+extern "C" int __android_log_write(int, const char*, const char*) { return 0; }
+extern "C" int __android_log_vprint(int, const char*, const char*, va_list) { return 0; }
+#endif
+
 int main(int argc, char** argv) {
   if (argc != 4) {
     std::cerr << "usage: translate_cli MODEL VOCAB SHORTLIST\n";

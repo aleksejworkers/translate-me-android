@@ -24,7 +24,10 @@ add_executable(translate_cli EXCLUDE_FROM_ALL test_cli.cpp)
 target_link_libraries(translate_cli PRIVATE bergamot-translator)
 
 if(ANDROID)
-  target_link_options(translate_cli PRIVATE -static)
+  # Marian links liblog and libandroid, which have no static version; empty linker scripts stand in for them.
+  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/stubs/liblog.a "INPUT()\n")
+  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/stubs/libandroid.a "INPUT()\n")
+  target_link_options(translate_cli PRIVATE -static -L${CMAKE_CURRENT_BINARY_DIR}/stubs)
   add_library(translate_mt SHARED jni.cpp)
   # Export only the JNI functions, so that symbols cannot clash with other native libraries.
   target_link_options(translate_mt PRIVATE -Wl,--exclude-libs,ALL -Wl,--gc-sections)
