@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.cxx/
+target/
+*.so
+*.aar
+*.apk
+*.keystore
+*.jks
+*.onnx
+*.tzf
+*.tzf.gz
