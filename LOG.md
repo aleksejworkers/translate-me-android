@@ -14,7 +14,7 @@
 - tinyasr, armeabi-v7a: падает с 351 ошибкой; с `-C target-feature=+neon` собирается.
 - sherpa-onnx 2.0.4 + Piper RU: не работает, удалён espeak-ng.
 - sherpa-onnx 1.13.8 + Piper RU/EN → tinylid → tinyasr на Linux: работает. 5 из 6 фраз распознаны дословно, язык верен в 5 из 6.
-- Bergamot, NDK r28c, arm64-v8a: пробная сборка запущена, результата пока нет.
+- Bergamot (форк `niedev/bergamot-translator`, `2389f47`), NDK r28c, arm64-v8a: статические библиотеки собираются за 4,5 минуты на 4 ядрах. Сам перевод не запускали.
 
 **Изменения относительно ТЗ**
 - Перевод: Bergamot вместо CTranslate2 / ML Kit.

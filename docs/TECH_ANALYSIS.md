@@ -57,7 +57,7 @@ RU→EN base-memory взят из текущего [реестра моделе�
 
 - ML Kit отпадает: закрытая библиотека плохо сочетается с GPL-3.0 от tinyasr.
 - Bergamot на Android уже применяют [RTranslator 3.0](https://github.com/niedev/RTranslator) и [Offline Translator](https://codeberg.org/davidv/offline-translator).
-- Своей сборкой под arm64 ещё **не подтверждено**: пробная сборка запущена, результат будет в [LOG.md](../LOG.md).
+- **Проверено:** [форк из RTranslator](https://github.com/niedev/bergamot-translator) (`2389f47`) компилируется под arm64 с NDK r28c за 4,5 минуты на 4 ядрах. Собраны статические библиотеки; JNI-обёртки ещё нет, перевод не запускали.
 - Запасной вариант — CTranslate2. Он прячется за тем же интерфейсом `Translator`.
 - В sherpa-onnx 2.x есть свой переводчик (VoxNexus MT 0.6B), но у модели ограничения на коммерческое использование. Не берём.
 
