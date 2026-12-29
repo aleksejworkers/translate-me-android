@@ -173,6 +173,15 @@ class ConversationTest {
         assertEquals(100, turnLength(emptyMap()))
     }
 
+    @Test fun `extra dash is dropped but own dashes and minus stay`() {
+        val answers = object : Translator {
+            override fun translate(text: String) = "- $text"
+            override fun close() = Unit
+        }
+        assertEquals("Мне нужен врач", answers.translateLines("Мне нужен врач"))
+        assertEquals("- -5", answers.translateLines("-5"))
+    }
+
     @Test fun `text helpers`() {
         assertEquals(Language.RU, languageOf("Оплата через PayPal", Language.EN))
         assertEquals(Language.EN, languageOf("Hello, Иван and all", Language.RU))

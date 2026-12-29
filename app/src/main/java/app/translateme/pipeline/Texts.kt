@@ -16,7 +16,13 @@ fun languageOf(text: String, fallback: Language): Language {
 
 /** Keeps the line structure: lists and letters would otherwise melt into one paragraph. */
 fun Translator.translateLines(text: String): String =
-    text.lines().joinToString("\n") { if (it.isBlank()) "" else translate(it.trim()) }
+    text.lines().joinToString("\n") { if (it.isBlank()) "" else translate(it.trim()).withoutExtraDash(it.trim()) }
+
+/** The models learned from film subtitles and sometimes begin a reply with a dash. */
+private fun String.withoutExtraDash(source: String): String =
+    if (source.first() in DASHES) this else trimStart { it in DASHES || it == ' ' }.ifEmpty { this }
+
+private const val DASHES = "-–—"
 
 private val sentenceEnd = Regex("(?<=[.!?…])\\s+|\\n+")
 
