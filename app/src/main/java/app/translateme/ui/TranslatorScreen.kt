@@ -50,6 +50,7 @@ import app.translateme.R
 import app.translateme.engine.Language
 import app.translateme.pipeline.Conversation
 import app.translateme.pipeline.ConversationState
+import app.translateme.pipeline.Doubt
 import app.translateme.pipeline.Phase
 import app.translateme.pipeline.Problem
 import app.translateme.pipeline.Turn
@@ -120,6 +121,13 @@ private fun TurnCard(turn: Turn, conversation: Conversation, onEdit: (String) ->
             Text("${turn.from.name} → ${turn.from.other.name}", style = MaterialTheme.typography.labelMedium)
             Text(turn.translated, style = MaterialTheme.typography.headlineSmall)
             Text(turn.original, style = MaterialTheme.typography.bodyMedium)
+            turn.doubt?.let {
+                val text = when (it) {
+                    Doubt.SPOKEN_TIME -> R.string.doubt_time
+                    Doubt.NUMBER -> R.string.doubt_number
+                }
+                Text(stringResource(text), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
             turn.back?.let { Text(stringResource(R.string.back_translation, it), style = MaterialTheme.typography.bodyMedium) }
             FlowRow {
                 TextButton({ conversation.repeat(turn) }) { Text(stringResource(R.string.speak)) }

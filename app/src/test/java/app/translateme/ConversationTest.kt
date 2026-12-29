@@ -8,6 +8,7 @@ import app.translateme.engine.SpeechRecognizer
 import app.translateme.engine.SpeechSynthesizer
 import app.translateme.engine.Translator
 import app.translateme.pipeline.Conversation
+import app.translateme.pipeline.Doubt
 import app.translateme.pipeline.EngineSet
 import app.translateme.pipeline.Listening
 import app.translateme.pipeline.MicrophoneException
@@ -180,6 +181,18 @@ class ConversationTest {
         }
         assertEquals("Мне нужен врач", answers.translateLines("Мне нужен врач"))
         assertEquals("- -5", answers.translateLines("-5"))
+    }
+
+    @Test fun `time heard by ear is marked, typed time is not`() = runTest {
+        script = mapOf(1 to listOf(AsrEvent.Partial("Come at 8:45 PM")))
+        val talk = conversation()
+        talk.listen(Language.EN)
+        advanceUntilIdle()
+        talk.translate("Приходите в половине третьего дня")
+        advanceUntilIdle()
+        val (heard, typed) = talk.state.value.turns
+        assertEquals("EN[Come at 20:45]" to Doubt.SPOKEN_TIME, heard.translated to heard.doubt)
+        assertEquals("RU[Приходите в 2:30 PM]" to null, typed.translated to typed.doubt)
     }
 
     @Test fun `text helpers`() {

@@ -76,4 +76,6 @@
     <string name="talk_done" translatable="false">Done / Готово</string>
     <string name="talk_ru" translatable="false">Говорить</string>
     <string name="talk_en" translatable="false">Speak</string>
+    <string name="doubt_time">Check the time: it may have been misheard. Saying it in digits is safer: “ten thirty”.</string>
+    <string name="doubt_number">Check the numbers: the translation differs from the original.</string>
 </resources>
