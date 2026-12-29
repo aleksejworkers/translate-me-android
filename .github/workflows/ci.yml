@@ -62,17 +62,29 @@ jobs:
           sudo apt-get install -y -q ninja-build gperf
           scripts/build-telegram.sh
 
-      # One debug key for all builds: otherwise every update would need an uninstall and lose the models.
-      - name: Debug key
-        uses: actions/cache@v6
-        with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+      # One key for all builds: otherwise every update would need an uninstall and lose the models.
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::No secret SIGNING_KEYSTORE_BASE64: the APK is not published, see docs/SIGNING.md"
+            exit 0
+          fi
+          mkdir -p ~/.android
+          printf %s "$KEYSTORE" | base64 --decode --ignore-garbage > ~/.android/debug.keystore
+          echo "present=true" >> "$GITHUB_OUTPUT"
 
       - name: Test, lint and build
         run: ./gradlew --console=plain testDebugUnitTest lintDebug assembleDebug
 
+      - name: Check the signature
+        if: steps.key.outputs.present == 'true'
+        run: scripts/check-signature.sh app/build/outputs/apk/debug/app-debug.apk
+
       - uses: actions/upload-artifact@v7
+        if: steps.key.outputs.present == 'true'
         with:
           name: translate-me-debug
           path: app/build/outputs/apk/debug/app-debug.apk

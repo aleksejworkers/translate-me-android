@@ -30,6 +30,8 @@ scripts/build-telegram.sh    # TDLib для звонков, нужен gperf; о
 ```
 Версии закреплены в `scripts/versions.env`.
 
+**Подпись:** любой APK для владельца подписан одним общим ключом. Перед отправкой обязательно `scripts/check-signature.sh <apk>`. Нет ключа — попроси его у владельца, новый не создавай. См. [docs/SIGNING.md](docs/SIGNING.md).
+
 ## Важно знать
 - tinyasr собирается только как `staticlib`/`rlib`. Для Android нужна наша обёртка с `cdylib`.
 - tinyasr принимает ровно один язык на сессию. Язык выбирает `tinylid` до её открытия.

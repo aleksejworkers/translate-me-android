@@ -8,6 +8,10 @@ plugins {
 
 val versions = Properties().apply { rootProject.file("scripts/versions.env").inputStream().use(::load) }
 
+// Android refuses to go back to a lower version, so builds from GitHub and from elsewhere must count the same way.
+val commitMinutes = providers.exec { commandLine("git", "log", "-1", "--format=%ct") }
+    .standardOutput.asText.get().trim().toLong().div(60).toInt()
+
 android {
     namespace = "app.translateme"
     // The call library needs 37; targetSdk stays at the tested version.
@@ -17,7 +21,7 @@ android {
         applicationId = "app.translateme"
         minSdk = versions.getProperty("MIN_SDK").toInt()
         targetSdk = 36
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionCode = commitMinutes
         versionName = "0.1.0"
         ndk { abiFilters += "arm64-v8a" }
     }
