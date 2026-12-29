@@ -15,7 +15,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
 
@@ -32,14 +32,21 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            app/src/main/jniLibs
+            app/src/main/jniLibs/arm64-v8a/libtranslate_*.so
             app/libs
-          key: native-${{ hashFiles('native/**', 'scripts/**') }}
+          key: native-${{ hashFiles('native/**', 'scripts/versions.env', 'scripts/fetch-native.sh', 'scripts/build-native.sh') }}
+
+      - name: TDLib cache
+        id: tdlib
+        uses: actions/cache@v6
+        with:
+          path: app/src/main/jniLibs/arm64-v8a/libtdjsonjava.so
+          key: tdlib-${{ hashFiles('scripts/versions.env', 'scripts/build-telegram.sh') }}
 
       - name: Install NDK
         run: |
           source scripts/versions.env
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" "platforms;android-36" > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" "platforms;android-37.0" > /dev/null
 
       - name: Build native libraries
         if: steps.native.outputs.cache-hit != 'true'
@@ -48,6 +55,12 @@ jobs:
           rustup target add aarch64-linux-android
           scripts/fetch-native.sh
           scripts/build-native.sh
+
+      - name: Build TDLib
+        if: steps.tdlib.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y -q ninja-build gperf
+          scripts/build-telegram.sh
 
       # One debug key for all builds: otherwise every update would need an uninstall and lose the models.
       - name: Debug key

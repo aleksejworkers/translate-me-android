@@ -9,12 +9,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -61,15 +60,17 @@ interface EngineSet {
 class MicrophoneException(message: String) : Exception(message)
 
 /**
- * One phone for two people. Only one thing happens at a time: the microphone is off while the phone speaks, so the app
+ * One phone for two people, or a call. Only one thing happens at a time: the microphone is off while the phone speaks, so the app
  * never translates its own voice. Turns live in memory only.
  */
 class Conversation(
     private val scope: CoroutineScope,
     private val engineContext: CoroutineContext,
     private val engines: EngineSet,
-    private val microphone: () -> Flow<FloatArray>,
-    private val play: suspend (Pcm) -> Unit,
+    /** Where a language is heard: on a call the other person has their own source. */
+    private val microphone: (Language) -> Flow<FloatArray>,
+    /** The language is that of the voice. */
+    private val play: suspend (Pcm, Language) -> Unit,
     private val log: (String, Throwable?) -> Unit,
 ) {
     private val mutable = MutableStateFlow(ConversationState())
@@ -79,10 +80,25 @@ class Conversation(
     private var nextId = 0L
     @Volatile private var stopRequested = false
 
-    fun listen(from: Language) = start {
+    /** On a call this side is listened to whenever nothing else is going on. */
+    @Volatile var listenWhenIdle: Language? = null
+
+    fun listen(from: Language) = start { if (!hearTurn(from)) mutable.update { it.copy(problem = Problem.NO_SPEECH) } }
+
+    /** False if nothing was said. */
+    private suspend fun hearTurn(from: Language): Boolean {
         mutable.update { it.copy(phase = Phase.LISTENING, speaker = from) }
         val text = hear(from)
-        if (text.none(Char::isLetterOrDigit)) mutable.update { it.copy(problem = Problem.NO_SPEECH) } else translateTurn(text, from, spoken = true)
+        if (text.none(Char::isLetterOrDigit)) return false
+        translateTurn(text, from, spoken = true)
+        return true
+    }
+
+    /** A ready phrase in both languages. */
+    fun say(original: String, translated: String, from: Language) = start {
+        val turn = Turn(nextId++, from, original, translated)
+        mutable.update { it.copy(turns = it.turns + turn) }
+        speak(turn)
     }
 
     /** Ends the turn now; what was said is still translated. */
@@ -109,6 +125,9 @@ class Conversation(
         if (!on && state.value.phase == Phase.SPEAKING) cancel()
     }
 
+    /** Stops what is going on; on a call listening goes on. */
+    fun cancelTurn() = start {}
+
     fun cancel() {
         job?.cancel()
     }
@@ -125,25 +144,37 @@ class Conversation(
             previous?.cancelAndJoin()
             stopRequested = false
             mutable.update { it.copy(problem = null) }
-            try {
-                block()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: MicrophoneException) {
-                log("microphone failed", e)
-                mutable.update { it.copy(problem = Problem.MICROPHONE) }
-            } catch (e: Exception) {
-                log("failed", e)
-                mutable.update { it.copy(problem = Problem.ENGINE) }
-            } finally {
-                mutable.update { it.copy(phase = Phase.IDLE, speaker = null, draft = "") }
+            attempt(block)
+            while (true) {
+                val from = listenWhenIdle ?: break
+                stopRequested = false
+                if (!attempt { hearTurn(from) }) delay(RETRY_MS)
             }
         }
     }
 
+    /** False after an error, which is already shown and logged. */
+    private suspend fun attempt(block: suspend () -> Unit): Boolean {
+        try {
+            block()
+            return true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: MicrophoneException) {
+            log("microphone failed", e)
+            mutable.update { it.copy(problem = Problem.MICROPHONE) }
+        } catch (e: Exception) {
+            log("failed", e)
+            mutable.update { it.copy(problem = Problem.ENGINE) }
+        } finally {
+            mutable.update { it.copy(phase = Phase.IDLE, speaker = null, draft = "") }
+        }
+        return false
+    }
+
     private suspend fun hear(from: Language): String = coroutineScope {
         // Recording starts before the engine is loaded, so the first words are not lost.
-        val audio = microphone().buffer(Channel.UNLIMITED).produceIn(this)
+        val audio = microphone(from).produceIn(this)
         try {
             withContext(engineContext) {
                 engines.recognizer().open(from).use { session ->
@@ -187,7 +218,11 @@ class Conversation(
     private suspend fun speak(turn: Turn) {
         mutable.update { it.copy(phase = Phase.SPEAKING, speaker = turn.from) }
         for (sentence in sentences(turn.translated)) {
-            play(withContext(engineContext) { engines.voice(turn.from.other).synthesize(sentence) })
+            play(withContext(engineContext) { engines.voice(turn.from.other).synthesize(sentence) }, turn.from.other)
         }
+    }
+
+    private companion object {
+        const val RETRY_MS = 1_000L
     }
 }

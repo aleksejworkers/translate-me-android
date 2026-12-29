@@ -25,6 +25,7 @@
 ```
 scripts/fetch-native.sh      # исходники движков и AAR
 scripts/build-native.sh      # .so для arm64, нужны ANDROID_HOME, NDK, Rust, ninja; несколько минут
+scripts/build-telegram.sh    # TDLib для звонков, нужен gperf; около 15 минут
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 Версии закреплены в `scripts/versions.env`.
@@ -33,6 +34,8 @@ scripts/build-native.sh      # .so для arm64, нужны ANDROID_HOME, NDK, R
 - tinyasr собирается только как `staticlib`/`rlib`. Для Android нужна наша обёртка с `cdylib`.
 - tinyasr принимает ровно один язык на сессию. Язык выбирает `tinylid` до её открытия.
 - Объекты tinyasr нельзя использовать из нескольких потоков. Возвращённая строка живёт до следующего вызова.
+- NTgCalls: формат `PCM` указывать явно, иначе вместо звука приходят пакеты Opus. Кадры по 10 мс.
+- Номер, имена контактов, `api_hash`, коды и id пользователей в лог не пишем.
 - Файлы моделей распаковываются из `.gz` до загрузки.
 
 ## Стиль

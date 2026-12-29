@@ -40,8 +40,15 @@ import androidx.compose.ui.unit.dp
 import app.translateme.call.CallProbeScreen
 import app.translateme.engine.Language
 import app.translateme.pipeline.ChainResult
+import app.translateme.ui.TelegramScreen
 import app.translateme.ui.TranslatorScreen
 import app.translateme.ui.VoiceSwitch
+
+private enum class Screen(val title: Int) {
+    TRANSLATOR(R.string.translator),
+    CALL(R.string.telegram_call),
+    CHECKS(R.string.checks),
+}
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<MainViewModel>()
@@ -53,15 +60,19 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
-                    var checks by rememberSaveable { mutableStateOf(false) }
-                    BackHandler(checks) { checks = false }
+                    var screen by rememberSaveable { mutableStateOf(Screen.TRANSLATOR) }
+                    BackHandler(screen != Screen.TRANSLATOR) { screen = Screen.TRANSLATOR }
                     Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-                            TextButton({ checks = !checks }) { Text(stringResource(if (checks) R.string.translator else R.string.checks)) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Screen.entries.forEach { FilterChip(screen == it, { screen = it }, { Text(stringResource(it.title)) }) }
                         }
                         val state = model.state
-                        if (state is UiState.Ready && !checks) {
+                        if (state is UiState.Ready && screen == Screen.CALL) {
+                            TelegramScreen(model.telegram, Modifier.weight(1f))
+                        } else if (state is UiState.Ready && screen == Screen.TRANSLATOR) {
                             VoiceSwitch(model.conversation)
                             TranslatorScreen(model.conversation, model.input, { model.input = it }, Modifier.weight(1f))
                         } else {
@@ -71,7 +82,7 @@ class MainActivity : ComponentActivity() {
                                     is UiState.Downloading -> Downloading(state)
                                     is UiState.Ready -> TestScreen(state, model::run)
                                 }
-                                if (checks) CallProbeScreen(model.callProbe, model::checkCall)
+                                if (screen == Screen.CHECKS) CallProbeScreen(model.callProbe, model::checkCall)
                                 TextButton(onClick = ::shareLog) { Text(stringResource(R.string.share_log)) }
                             }
                         }

@@ -77,7 +77,7 @@ class ConversationTest {
     }
 
     private fun TestScope.conversation(microphone: () -> Flow<FloatArray> = endlessMicrophone, play: suspend (Pcm) -> Unit = { delay(1_000) }) =
-        Conversation(this, StandardTestDispatcher(testScheduler), engines, microphone, { overlapped = overlapped || recording; play(it) }) { m, e ->
+        Conversation(this, StandardTestDispatcher(testScheduler), engines, { microphone() }, { pcm, _ -> overlapped = overlapped || recording; play(pcm) }) { m, e ->
             logged.append(m).append(e)
         }
 
@@ -193,6 +193,28 @@ class ConversationTest {
         val (heard, typed) = talk.state.value.turns
         assertEquals("EN[Come at 20:45]" to Doubt.SPOKEN_TIME, heard.translated to heard.doubt)
         assertEquals("RU[Приходите в 2:30 PM]" to null, typed.translated to typed.doubt)
+    }
+
+    @Test fun `on a call the other side is heard whenever nobody else talks`() = runTest {
+        script = mapOf(1 to listOf(AsrEvent.Partial("Hello")))
+        val talk = conversation()
+        talk.listenWhenIdle = Language.EN
+        talk.say("Здравствуйте", "Good day", Language.RU)
+        advanceTimeBy(900)
+        assertEquals(Phase.SPEAKING, talk.state.value.phase)
+        advanceTimeBy(2_000)
+        assertEquals(Phase.LISTENING to Language.EN, talk.state.value.phase to talk.state.value.speaker)
+
+        // The owner interrupts, then the app goes back to the call by itself.
+        talk.translate("Да")
+        advanceTimeBy(500)
+        assertEquals(Phase.SPEAKING, talk.state.value.phase)
+        advanceTimeBy(5_000)
+        talk.listenWhenIdle = null
+        advanceUntilIdle()
+        assertEquals(listOf("Good day", "RU[Да]", "EN[Hello]"), talk.state.value.turns.map { it.translated }.distinct())
+        assertEquals(Phase.IDLE, talk.state.value.phase)
+        assertFalse(overlapped)
     }
 
     @Test fun `text helpers`() {

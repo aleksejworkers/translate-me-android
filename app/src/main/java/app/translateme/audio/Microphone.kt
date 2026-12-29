@@ -6,9 +6,11 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import app.translateme.pipeline.MicrophoneException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 
@@ -38,4 +40,5 @@ fun microphone(): Flow<FloatArray> = flow {
     } finally {
         record.release()
     }
-}.flowOn(Dispatchers.IO)
+    // Nothing is lost while the engine is still loading.
+}.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)

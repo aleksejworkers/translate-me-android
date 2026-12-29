@@ -26,6 +26,7 @@ import app.translateme.pipeline.ChainResult
 import app.translateme.pipeline.ChainTest
 import app.translateme.pipeline.Conversation
 import app.translateme.pipeline.EngineSet
+import app.translateme.telegram.TelegramCalls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -77,9 +78,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    val conversation = Conversation(viewModelScope, engineThread, engines, ::microphone, speaker::play) { message, error ->
+    val conversation = Conversation(viewModelScope, engineThread, engines, { microphone() }, { pcm, _ -> speaker.play(pcm) }) { message, error ->
         log.write("talk", message, error)
     }
+
+    private val lazyCalls = lazy {
+        TelegramCalls(app, viewModelScope, engineThread, engines, speaker) { message, error -> log.write("telegram", message, error) }
+    }
+    val telegram by lazyCalls
 
     /** What is being typed; also filled by other apps through "Translate". */
     var input by mutableStateOf("")
@@ -172,6 +178,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         callProbe.close()
+        if (lazyCalls.isInitialized()) telegram.close()
         engineThread.close()
     }
 

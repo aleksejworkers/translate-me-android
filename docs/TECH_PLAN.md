@@ -14,7 +14,7 @@
 | Настройки / история | DataStore / Room |
 | Сборка | Gradle (Kotlin DSL), cargo-ndk, CMake, GitHub Actions |
 
-Процессор: `arm64-v8a`. minSdk 28 (Android 9), NDK r28c.
+Процессор: `arm64-v8a`. minSdk 28 (Android 9), NDK r28c. `compileSdk` 37 требует NTgCalls, `targetSdk` остаётся 36.
 
 ## Структура репозитория
 
@@ -25,6 +25,7 @@ app/src/main/java/app/translateme/
   pipeline/          автомат диалога (Conversation), конец реплики (Listening), проверка движков
   audio/             микрофон и динамик
   ui/                экран переводчика
+  telegram/          вход, контакты и звонок через Telegram (TDLib, NTgCalls)
   call/              проверка обычного звонка через Shizuku
   log/               файловый лог
 app/src/main/assets/models.json   адреса и SHA-256 моделей

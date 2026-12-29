@@ -10,7 +10,8 @@ val versions = Properties().apply { rootProject.file("scripts/versions.env").inp
 
 android {
     namespace = "app.translateme"
-    compileSdk = 36
+    // The call library needs 37; targetSdk stays at the tested version.
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
 
     defaultConfig {
         applicationId = "app.translateme"
@@ -29,6 +30,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Compressed libraries halve the download; the phone unpacks them at installation.
+    packaging { jniLibs.useLegacyPackaging = true }
     lint { warningsAsErrors = false }
 }
 
@@ -48,6 +51,9 @@ dependencies {
     // Runs the call audio code as the ADB shell user, see docs/CALLS.md.
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
+
+    // The sound of Telegram calls, LGPL-3.0. Signing in is done by TDLib, see scripts/build-telegram.sh.
+    implementation("io.github.pytgcalls:ntgcalls:4.0.0-rc04")
 
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("junit:junit:4.13.2")

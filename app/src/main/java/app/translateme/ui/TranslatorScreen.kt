@@ -103,7 +103,7 @@ fun TranslatorScreen(conversation: Conversation, input: String, onInput: (String
 }
 
 @Composable
-private fun Turns(state: ConversationState, conversation: Conversation, onEdit: (String) -> Unit, modifier: Modifier) {
+internal fun Turns(state: ConversationState, conversation: Conversation, onEdit: (String) -> Unit, modifier: Modifier) {
     val list = rememberLazyListState()
     LaunchedEffect(state.turns.size) { if (state.turns.isNotEmpty()) list.animateScrollToItem(state.turns.lastIndex) }
     LazyColumn(modifier.fillMaxWidth(), list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,7 +140,7 @@ private fun TurnCard(turn: Turn, conversation: Conversation, onEdit: (String) ->
 }
 
 @Composable
-private fun Status(state: ConversationState, onCancel: () -> Unit) {
+internal fun Status(state: ConversationState, onCancel: () -> Unit) {
     val phase = when (state.phase) {
         Phase.IDLE -> null
         Phase.LISTENING -> R.string.phase_listening
@@ -165,7 +165,7 @@ private fun Status(state: ConversationState, onCancel: () -> Unit) {
 }
 
 @Composable
-private fun TalkButton(language: Language, state: ConversationState, onClick: () -> Unit, modifier: Modifier) {
+internal fun TalkButton(language: Language, state: ConversationState, onClick: () -> Unit, modifier: Modifier) {
     val active = state.phase == Phase.LISTENING && state.speaker == language
     val colors = MaterialTheme.colorScheme
     val label = when {
