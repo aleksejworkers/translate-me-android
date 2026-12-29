@@ -1,0 +1,168 @@
+package app.translateme.pipeline
+
+import app.translateme.engine.Language
+import app.translateme.engine.Pcm
+import app.translateme.engine.SpeechRecognizer
+import app.translateme.engine.SpeechSynthesizer
+import app.translateme.engine.Translator
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.produceIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
+
+enum class Phase { IDLE, LISTENING, TRANSLATING, SPEAKING }
+
+enum class Problem { NO_SPEECH, MICROPHONE, ENGINE }
+
+/** [back] is the translation translated back: it shows what the other person will really understand. */
+data class Turn(val id: Long, val from: Language, val original: String, val translated: String, val back: String? = null)
+
+data class ConversationState(
+    val phase: Phase = Phase.IDLE,
+    val speaker: Language? = null,
+    val draft: String = "",
+    val turns: List<Turn> = emptyList(),
+    val voice: Boolean = true,
+    val problem: Problem? = null,
+)
+
+/** Engines are created on first use, so translating text does not load the recognizer. */
+interface EngineSet {
+    fun recognizer(): SpeechRecognizer
+    fun translator(from: Language): Translator
+    fun voice(language: Language): SpeechSynthesizer
+}
+
+class MicrophoneException(message: String) : Exception(message)
+
+/**
+ * One phone for two people. Only one thing happens at a time: the microphone is off while the phone speaks, so the app
+ * never translates its own voice. Turns live in memory only.
+ */
+class Conversation(
+    private val scope: CoroutineScope,
+    private val engineContext: CoroutineContext,
+    private val engines: EngineSet,
+    private val microphone: () -> Flow<FloatArray>,
+    private val play: suspend (Pcm) -> Unit,
+    private val log: (String, Throwable?) -> Unit,
+) {
+    private val mutable = MutableStateFlow(ConversationState())
+    val state: StateFlow<ConversationState> = mutable
+
+    private var job: Job? = null
+    private var nextId = 0L
+    @Volatile private var stopRequested = false
+
+    fun listen(from: Language) = start {
+        mutable.update { it.copy(phase = Phase.LISTENING, speaker = from) }
+        val text = hear(from)
+        if (text.none(Char::isLetterOrDigit)) mutable.update { it.copy(problem = Problem.NO_SPEECH) } else translateTurn(text, from)
+    }
+
+    /** Ends the turn now; what was said is still translated. */
+    fun stopListening() {
+        stopRequested = true
+    }
+
+    fun translate(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        start { translateTurn(clean, languageOf(clean, state.value.turns.lastOrNull()?.from ?: Language.RU)) }
+    }
+
+    fun repeat(turn: Turn) = start { speak(turn) }
+
+    fun checkBack(turn: Turn) = start {
+        mutable.update { it.copy(phase = Phase.TRANSLATING) }
+        val back = withContext(engineContext) { engines.translator(turn.from.other).translateLines(turn.translated) }
+        mutable.update { s -> s.copy(turns = s.turns.map { if (it.id == turn.id) it.copy(back = back) else it }) }
+    }
+
+    fun setVoice(on: Boolean) {
+        mutable.update { it.copy(voice = on) }
+        if (!on && state.value.phase == Phase.SPEAKING) cancel()
+    }
+
+    fun cancel() {
+        job?.cancel()
+    }
+
+    fun clear() {
+        cancel()
+        mutable.update { it.copy(turns = emptyList(), problem = null) }
+    }
+
+    private fun start(block: suspend () -> Unit) {
+        val previous = job
+        job = scope.launch {
+            // Two audio streams or two engine calls must never overlap.
+            previous?.cancelAndJoin()
+            stopRequested = false
+            mutable.update { it.copy(problem = null) }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: MicrophoneException) {
+                log("microphone failed", e)
+                mutable.update { it.copy(problem = Problem.MICROPHONE) }
+            } catch (e: Exception) {
+                log("failed", e)
+                mutable.update { it.copy(problem = Problem.ENGINE) }
+            } finally {
+                mutable.update { it.copy(phase = Phase.IDLE, speaker = null, draft = "") }
+            }
+        }
+    }
+
+    private suspend fun hear(from: Language): String = coroutineScope {
+        // Recording starts before the engine is loaded, so the first words are not lost.
+        val audio = microphone().buffer(Channel.UNLIMITED).produceIn(this)
+        try {
+            withContext(engineContext) {
+                engines.recognizer().open(from).use { session ->
+                    val listening = Listening(session)
+                    for (pcm in audio) {
+                        val over = listening.push(pcm)
+                        mutable.update { it.copy(draft = listening.text) }
+                        if (over || stopRequested) break
+                    }
+                    audio.cancel()
+                    listening.finish()
+                }
+            }
+        } finally {
+            audio.cancel()
+        }
+    }
+
+    private suspend fun translateTurn(text: String, from: Language) {
+        mutable.update { it.copy(phase = Phase.TRANSLATING, speaker = from, draft = text) }
+        val start = System.nanoTime()
+        val translated = withContext(engineContext) { engines.translator(from).translateLines(text) }
+        // Sizes only: what people say must not get into the log.
+        log("$from ${text.length} chars translated in ${(System.nanoTime() - start) / 1_000_000}ms", null)
+        val turn = Turn(nextId++, from, text, translated)
+        mutable.update { it.copy(turns = it.turns + turn, draft = "") }
+        if (state.value.voice) speak(turn)
+    }
+
+    private suspend fun speak(turn: Turn) {
+        mutable.update { it.copy(phase = Phase.SPEAKING, speaker = turn.from) }
+        for (sentence in sentences(turn.translated)) {
+            play(withContext(engineContext) { engines.voice(turn.from.other).synthesize(sentence) })
+        }
+    }
+}

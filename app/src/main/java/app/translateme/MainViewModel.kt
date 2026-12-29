@@ -1,29 +1,31 @@
 package app.translateme
 
 import android.app.Application
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
 import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.translateme.audio.Speaker
+import app.translateme.audio.microphone
 import app.translateme.call.CallProbe
 import app.translateme.call.toPcm16
 import app.translateme.engine.Bergamot
 import app.translateme.engine.Language
-import app.translateme.engine.Pcm
 import app.translateme.engine.PiperTts
+import app.translateme.engine.SpeechSynthesizer
 import app.translateme.engine.TinyAsr
 import app.translateme.engine.TinyLid
+import app.translateme.engine.Translator
 import app.translateme.log.AppLog
 import app.translateme.models.ModelDownloader
 import app.translateme.models.NotEnoughSpaceException
 import app.translateme.models.parseManifest
 import app.translateme.pipeline.ChainResult
 import app.translateme.pipeline.ChainTest
+import app.translateme.pipeline.Conversation
+import app.translateme.pipeline.EngineSet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -55,7 +57,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // Engines are not thread-safe, so they are created and used only on this thread.
     private val engineThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private var chain: ChainTest? = null
-    private var track: AudioTrack? = null
+    private val speaker = Speaker(app)
+
+    /** Call only on [engineThread]. */
+    private val engines = object : EngineSet {
+        private val recognizer by lazy { timed("asr") { TinyAsr(models.file("asr/en-ru-uk.tzf"), models.file("asr/silero_vad.onnx"), THREADS) } }
+        private val translators = mutableMapOf<Language, Translator>()
+        private val voices = mutableMapOf<Language, SpeechSynthesizer>()
+
+        override fun recognizer() = recognizer
+        override fun translator(from: Language) =
+            translators.getOrPut(from) { timed("mt $from") { Bergamot(models.file("mt/${from.code}${from.other.code}")) } }
+        override fun voice(language: Language) =
+            voices.getOrPut(language) { timed("tts $language") { PiperTts(models.file("tts/${language.code}"), THREADS) } }
+
+        private fun <T> timed(name: String, load: () -> T): T {
+            val start = System.nanoTime()
+            return load().also { log.write("engines", "$name loaded in ${(System.nanoTime() - start) / 1_000_000}ms") }
+        }
+    }
+
+    val conversation = Conversation(viewModelScope, engineThread, engines, ::microphone, speaker::play) { message, error ->
+        log.write("talk", message, error)
+    }
+
+    /** What is being typed; also filled by other apps through "Translate". */
+    var input by mutableStateOf("")
 
     var state by mutableStateOf<UiState>(if (models.isReady()) UiState.Ready() else UiState.NeedModels(models.totalBytes))
         private set
@@ -101,7 +128,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val result = withContext(engineThread) { (chain ?: load().also { chain = it }).run(phrase, from) }
                 // Timings only: the phrase itself must not get into the log.
                 log.write("chain", "$from audio=${"%.1f".format(result.inputSeconds)}s lid=${result.detection} " + result.timings.joinToString(" ") { "${it.first}=${it.second}ms" })
-                play(result.speech)
+                speaker.play(result.speech)
                 UiState.Ready(result = result)
             } catch (e: CancellationException) {
                 throw e
@@ -118,7 +145,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val speech = if (!models.isReady()) ByteArray(0) else try {
                 withContext(engineThread) {
-                    PiperTts(models.file("tts/${Language.RU.code}"), THREADS).use { it.synthesize(phrase).resampled(CallProbe.SAMPLE_RATE).toPcm16() }
+                    engines.voice(Language.RU).synthesize(phrase).resampled(CallProbe.SAMPLE_RATE).toPcm16()
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -130,32 +157,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun load(): ChainTest {
-        val start = System.nanoTime()
-        val vad = models.file("asr/silero_vad.onnx")
-        return ChainTest(
-            recognizer = TinyAsr(models.file("asr/en-ru-uk.tzf"), vad, THREADS),
-            detector = TinyLid(models.file("asr/tinylid.bin"), vad),
-            translators = mapOf(Language.RU to Bergamot(models.file("mt/ruen")), Language.EN to Bergamot(models.file("mt/enru"))),
-            voices = Language.entries.associateWith { PiperTts(models.file("tts/${it.code}"), THREADS) },
-        ).also { log.write("engines", "loaded in ${(System.nanoTime() - start) / 1_000_000}ms") }
-    }
-
-    private fun play(pcm: Pcm) {
-        track?.release()
-        track = null
-        if (pcm.samples.isEmpty()) return
-        val bytes = pcm.samples.size * Float.SIZE_BYTES
-        val next = AudioTrack.Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(pcm.sampleRate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-            .setTransferMode(AudioTrack.MODE_STATIC)
-            .setBufferSizeInBytes(bytes)
-            .build()
-        track = next
-        next.write(pcm.samples, 0, pcm.samples.size, AudioTrack.WRITE_BLOCKING)
-        next.play()
-    }
+    private fun load() = ChainTest(
+        recognizer = engines.recognizer(),
+        detector = TinyLid(models.file("asr/tinylid.bin"), models.file("asr/silero_vad.onnx")),
+        translators = Language.entries.associateWith(engines::translator),
+        voices = Language.entries.associateWith(engines::voice),
+    )
 
     private fun describe(e: Exception): UiError = when (e) {
         is NotEnoughSpaceException -> UiError.NoSpace(e.missingBytes)
@@ -165,7 +172,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         callProbe.close()
-        track?.release()
         engineThread.close()
     }
 

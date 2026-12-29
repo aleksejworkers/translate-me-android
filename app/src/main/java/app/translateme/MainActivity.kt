@@ -3,6 +3,7 @@ package app.translateme
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -32,12 +33,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.translateme.call.CallProbeScreen
 import app.translateme.engine.Language
 import app.translateme.pipeline.ChainResult
+import app.translateme.ui.TranslatorScreen
+import app.translateme.ui.VoiceSwitch
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<MainViewModel>()
@@ -45,25 +49,57 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) takeText(intent)
         setContent {
             MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
-                    Column(
-                        Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-                        when (val state = model.state) {
-                            is UiState.NeedModels -> NeedModels(state, model::download)
-                            is UiState.Downloading -> Downloading(state)
-                            is UiState.Ready -> TestScreen(state, model::run)
+                    var checks by rememberSaveable { mutableStateOf(false) }
+                    BackHandler(checks) { checks = false }
+                    Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+                            TextButton({ checks = !checks }) { Text(stringResource(if (checks) R.string.translator else R.string.checks)) }
                         }
-                        CallProbeScreen(model.callProbe, model::checkCall)
-                        TextButton(onClick = ::shareLog) { Text(stringResource(R.string.share_log)) }
+                        val state = model.state
+                        if (state is UiState.Ready && !checks) {
+                            VoiceSwitch(model.conversation)
+                            TranslatorScreen(model.conversation, model.input, { model.input = it }, Modifier.weight(1f))
+                        } else {
+                            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                when (state) {
+                                    is UiState.NeedModels -> NeedModels(state, model::download)
+                                    is UiState.Downloading -> Downloading(state)
+                                    is UiState.Ready -> TestScreen(state, model::run)
+                                }
+                                if (checks) CallProbeScreen(model.callProbe, model::checkCall)
+                                TextButton(onClick = ::shareLog) { Text(stringResource(R.string.share_log)) }
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeText(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Android silences the microphone in the background anyway; a rotation must not break a phrase.
+        if (!isChangingConfigurations) model.conversation.cancel()
+    }
+
+    /** Text sent from another app is only put into the field: the user decides whether to translate it. */
+    private fun takeText(intent: Intent) {
+        val text = when (intent.action) {
+            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+            Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
+            else -> null
+        } ?: return
+        model.input = text.toString().take(MAX_SHARED_TEXT)
     }
 
     override fun onResume() {
@@ -76,6 +112,10 @@ class MainActivity : ComponentActivity() {
         // Plain text keeps us from needing a FileProvider; an intent can carry only a limited amount.
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, model.log.readAll().takeLast(100_000))
         startActivity(Intent.createChooser(send, getString(R.string.share_log)))
+    }
+
+    private companion object {
+        const val MAX_SHARED_TEXT = 5_000
     }
 }
 

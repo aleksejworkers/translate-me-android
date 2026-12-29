@@ -48,4 +48,25 @@
     <string name="call_thanks">Спасибо. Теперь нажмите «Поделиться логом» и отправьте лог разработчику.</string>
     <string name="call_debugging">Банковские приложения могут ругаться на отладку. После проверки выключите «Параметры разработчика». Перед следующей включите их и снова запустите Shizuku.</string>
     <string name="call_debugging_button">Параметры разработчика</string>
+    <string name="translator">Переводчик</string>
+    <string name="checks">Проверки</string>
+    <string name="translate">Перевести</string>
+    <string name="translator_hint">Нажмите кнопку и говорите или напишите текст внизу. Язык текста приложение узнаёт по буквам. Всё переводится на этом телефоне и нигде не сохраняется.</string>
+    <string name="type_text">Текст для перевода</string>
+    <string name="speak">Озвучить</string>
+    <string name="copy">Копировать</string>
+    <string name="edit">Исправить</string>
+    <string name="check_back">Как это поймут</string>
+    <string name="back_translation">Обратный перевод: %1$s</string>
+    <string name="phase_listening">Слушаю…</string>
+    <string name="phase_translating">Перевожу…</string>
+    <string name="phase_speaking">Говорю…</string>
+    <string name="cancel">Отмена</string>
+    <string name="clear">Очистить</string>
+    <string name="speak_translation">Озвучивать перевод</string>
+    <string name="problem_no_speech">Ничего не расслышал. Нажмите кнопку и говорите ближе к телефону.</string>
+    <string name="problem_microphone">Микрофон занят. Закройте другие приложения, которые его используют, завершите звонок и попробуйте ещё раз.</string>
+    <string name="problem_engine">Перевод не получился. Попробуйте ещё раз. Если повторится, откройте «Проверки» и поделитесь логом.</string>
+    <string name="microphone_refused">Чтобы переводить речь, разрешите доступ к микрофону. Текст переводится и без него.</string>
+    <string name="open_settings">Открыть настройки</string>
 </resources>

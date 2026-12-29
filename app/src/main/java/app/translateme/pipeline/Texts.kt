@@ -1,0 +1,25 @@
+package app.translateme.pipeline
+
+import app.translateme.engine.Language
+import app.translateme.engine.Translator
+
+/** Russian and English use different letters, so typed text does not need a direction switch. */
+fun languageOf(text: String, fallback: Language): Language {
+    val cyrillic = text.count { it in '\u0400'..'\u04FF' }
+    val latin = text.count { it in 'a'..'z' || it in 'A'..'Z' }
+    return when {
+        cyrillic == latin -> fallback
+        cyrillic > latin -> Language.RU
+        else -> Language.EN
+    }
+}
+
+/** Keeps the line structure: lists and letters would otherwise melt into one paragraph. */
+fun Translator.translateLines(text: String): String =
+    text.lines().joinToString("\n") { if (it.isBlank()) "" else translate(it.trim()) }
+
+private val sentenceEnd = Regex("(?<=[.!?…])\\s+|\\n+")
+
+/** Speaking by sentences starts the voice sooner and lets it stop between them. */
+fun sentences(text: String): List<String> =
+    text.split(sentenceEnd).map(String::trim).filter { part -> part.any(Char::isLetterOrDigit) }

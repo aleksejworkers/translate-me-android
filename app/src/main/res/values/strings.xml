@@ -52,4 +52,28 @@
     <string name="call_debugging">Banking apps may object to debugging. After the check turn off Developer options. Before the next check turn them on and start Shizuku again.</string>
     <string name="call_debugging_button">Developer options</string>
     <string name="call_phrase" translatable="false">Здравствуйте! Это проверка переводчика.</string>
+    <string name="translator">Translator</string>
+    <string name="checks">Checks</string>
+    <string name="translate">Translate</string>
+    <string name="translator_hint">Press a button and speak, or type text below. The language of typed text is recognized by its letters. Everything is translated on this phone and nothing is saved.</string>
+    <string name="type_text">Text to translate</string>
+    <string name="speak">Speak</string>
+    <string name="copy">Copy</string>
+    <string name="edit">Edit</string>
+    <string name="check_back">How it sounds</string>
+    <string name="back_translation">Translated back: %1$s</string>
+    <string name="phase_listening">Listening…</string>
+    <string name="phase_translating">Translating…</string>
+    <string name="phase_speaking">Speaking…</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
+    <string name="speak_translation">Speak the translation</string>
+    <string name="problem_no_speech">Nothing was heard. Press the button and speak closer to the phone.</string>
+    <string name="problem_microphone">The microphone is busy. Close other apps that use it, end the call and try again.</string>
+    <string name="problem_engine">The translation failed. Try again. If it repeats, open Checks and share the log.</string>
+    <string name="microphone_refused">To translate speech, allow the microphone. Typed text works without it.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="talk_done" translatable="false">Done / Готово</string>
+    <string name="talk_ru" translatable="false">Говорить</string>
+    <string name="talk_en" translatable="false">Speak</string>
 </resources>
