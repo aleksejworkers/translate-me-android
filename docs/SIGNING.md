@@ -6,8 +6,10 @@ Android ставит обновление поверх приложения, т�
 - Отпечаток ключа записан в `scripts/check-signature.sh`. Он не секретный.
 - Номер версии — время последнего коммита в минутах, одинаковое для любой машины.
 
-## GitHub
-Ключ хранится в секрете репозитория `SIGNING_KEYSTORE_BASE64` (Settings → Secrets and variables → Actions). Это тот же файл, записанный строкой: `base64 -w0 translate-me-debug.keystore`. Без секрета APK не выкладывается.
+**Решение владельца (2026-12-30):** ключ хранится только у владельца, в GitHub его не добавляем. APK подписывает агент при сборке, GitHub только собирает и проверяет.
+
+## GitHub, если решение изменится
+Ключ можно положить в секрет репозитория `SIGNING_KEYSTORE_BASE64` (Settings → Secrets and variables → Actions). Это тот же файл, записанный строкой: `base64 -w0 translate-me-debug.keystore`. Без секрета APK не выкладывается.
 
 ## Другая машина или новый чат
 Положить файл в `~/.android/debug.keystore` до сборки, после неё запустить `scripts/check-signature.sh`.
