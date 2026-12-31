@@ -1,38 +1,132 @@
 # Translate-me
 
-Переводчик речи для Android, который помогает человеку без знания языка **говорить по телефону**.
-Распознавание, перевод и озвучка идут на самом устройстве, без платных облачных API.
+**English** | [Русский](README.ru.md)
 
-**Статус:** офлайн-переводчик текста и голоса (русский ↔ английский) работает на телефоне. Немецкий и польский добавлены и ждут проверки. Звонок через Telegram собран и ждёт первой настоящей пробы. Что происходит сейчас — в [LOG.md](LOG.md).
+An Android app that helps two people without a common language talk to each other, face to face or in a Telegram call. Speech recognition, translation and the voice all run on the phone. No root, no cloud translation API, no paid SIP gateway.
 
-## Как это работает
+The use case that started it: a Russian speaker has to call an English-speaking client, a clinic or a landlord. The other person answers in ordinary Telegram and installs nothing.
+
+It translates phrase by phrase: you speak, the app translates, the other side hears a synthesized voice. It is not simultaneous interpreting.
+
+> **Early stage.** The offline translator works on a real phone. Telegram calls are implemented but have not yet been confirmed with a real call. There is no public release yet.
+
+## How it works
 
 ```
-микрофон → tinyasr (речь → текст) → Bergamot (перевод) → Piper (текст → речь) → динамик
+microphone or call → tinyasr (speech to text) → Bergamot (translation) → Piper (voice) → speaker or call
 ```
 
-Интернет нужен один раз, чтобы скачать модели (около 130 МБ для пары RU↔EN и ещё по 104 МБ на немецкий и польский).
+- **[tinyasr](https://github.com/dkaraush/tinyasr)**: a new, compact speech recognition engine written in Rust. Its models are [published under Telegram's Hugging Face account](https://huggingface.co/TelegramMessenger/TinyASR). One 33 MB file covers Russian, English and Ukrainian.
+- **[Bergamot](https://github.com/niedev/bergamot-translator)** with Mozilla's models: the technology behind offline translation in Firefox.
+- **[Piper](https://github.com/k2-fsa/sherpa-onnx)** voices, run by sherpa-onnx.
+- **[TDLib](https://github.com/tdlib/td)** and **[NTgCalls](https://github.com/pytgcalls/ntgcalls)**: signing in to Telegram and the sound of the call.
 
-## Как получить APK
+The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
 
-APK собирает и подписывает агент, владелец получает его в чате. GitHub Actions только проверяет сборку, см. [docs/SIGNING.md](docs/SIGNING.md). Нужен 64-битный телефон с Android 9 или новее.
+## Status
 
-## Документы
+**Works, confirmed on a phone** (moto g75 5G, Android 16)
+- Russian ↔ English translation of speech and typed text, with spoken output
 
-| Файл | Что внутри |
+**Implemented, not yet confirmed on a phone or in real use**
+
+| Feature | What has been checked so far |
 |---|---|
-| [LOG.md](LOG.md) | Журнал: что сделано, что проверено, что дальше |
-| [docs/GOALS.md](docs/GOALS.md) | Цели, границы, критерии готовности |
-| [docs/STACK.md](docs/STACK.md) | **Весь стек: движки, модели, библиотеки, версии, лицензии** |
-| [docs/TECH_ANALYSIS.md](docs/TECH_ANALYSIS.md) | Выбор языка и движков, результаты проверок, риски |
-| [docs/CALLS.md](docs/CALLS.md) | Как будет работать телефонный звонок с переводом |
-| [docs/TECH_PLAN.md](docs/TECH_PLAN.md) | Архитектура, модули, сборка в GitHub Actions |
-| [docs/MODELS.md](docs/MODELS.md) | Модели: размеры, ссылки, лицензии |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Этапы и условия их завершения |
-| [docs/SIGNING.md](docs/SIGNING.md) | Подпись APK |
-| [docs/STYLE.md](docs/STYLE.md) | Стиль интерфейса и кода |
-| [AGENTS.md](AGENTS.md) | Правила для AI-агентов |
+| Outgoing Telegram calls with translation both ways | TDLib starts and asks for a phone number under QEMU; sound went both ways between two linked NTgCalls instances on a computer. No real sign-in or call yet |
+| German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
+| Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
-## Лицензия
+**Experiment**
+- Ordinary cellular calls through [Shizuku](https://github.com/RikkaApps/Shizuku-API) (ADB shell rights, no root). There is only a probe that measures whether the phone allows it. It has never been run in a real call.
 
-[GPL-3.0-or-later](LICENSE): этого требует tinyasr. Лицензии моделей перечислены в [docs/MODELS.md](docs/MODELS.md).
+**Not there yet:** incoming calls, calls in the background, automatic language detection in a conversation, conversation history, iOS.
+
+### Measurements and known problems
+
+- On the phone above, translating a phrase from Russian to English took 57–175 ms and recognition about 0.5 s. A voice takes about 3 s to load the first time.
+- Of 26 everyday Russian phrases, 21 were translated well into English and 5 were not. For example, "перенести запись" (move the appointment) became "move the recording". The app can translate a phrase back, so you can see what the other person will understand.
+- Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense.
+- The recognizer often gets the hour wrong in times spoken as words ("quarter to five"). The app marks such phrases.
+- For German or Polish four translation models are loaded at once: up to 844 MB of memory, measured under QEMU.
+
+These are small samples made by hand, not a benchmark.
+
+## Privacy
+
+- Speech, text and translations are not sent to any translation service. The app has no analytics and no server of its own.
+- Conversations are kept in memory only. The app log holds timings and errors, never what was said.
+- In a call, sound goes through Telegram as in any Telegram call.
+- Telegram calls need your own `api_id` from [my.telegram.org](https://my.telegram.org). It is stored only on the phone. Telegram [watches accounts that use unofficial clients](https://core.telegram.org/api/obtaining_api_id), so keep that in mind before signing in.
+
+This project is not affiliated with Telegram.
+
+## Repository
+
+```
+app/src/main/java/app/translateme/
+  engine/        engine interfaces and their wrappers
+  pipeline/      the conversation, end of a phrase, times and numbers, translation through English
+  telegram/      sign-in, contacts and calls
+  call/          the Shizuku probe
+  audio/         microphone and speaker
+  models/        model list, download and verification
+  ui/            Compose screens
+  log/           log file without any speech
+app/src/main/assets/models.json   addresses, sizes and SHA-256 of the models
+app/src/test/                     unit tests
+native/asr/      Rust: JNI over tinyasr
+native/mt/       C++: JNI over Bergamot and a command-line check
+scripts/         pinned versions, sources, native builds
+docs/            design documents (in Russian)
+LOG.md           development log, failures included (in Russian)
+```
+
+## Build and test
+
+You need Linux x86-64, JDK 21, `ANDROID_HOME` pointing to an Android SDK, and network access. CI does the same on Ubuntu 24.04.
+
+**Unit tests only.** No NDK, Rust or phone needed:
+
+```bash
+sdkmanager "platforms;android-37.0"
+scripts/fetch-native.sh
+./gradlew testDebugUnitTest
+```
+
+**The whole app.** You also need Rust, CMake, Ninja, gperf, Perl and a C++ compiler:
+
+```bash
+sdkmanager "ndk;28.2.13676358"
+rustup target add aarch64-linux-android
+scripts/build-native.sh       # recognition and translation
+scripts/build-telegram.sh     # TDLib, only for the Call tab
+./gradlew lintDebug assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+On a GitHub runner the native part takes about 45 minutes the first time and is cached afterwards. The phone must be 64-bit ARM with Android 9 or newer.
+
+**On the phone:** open the app, download the models, then choose Checks → Check. The app speaks a phrase to itself, recognizes, translates and voices it, and shows the time of every step.
+
+## Roadmap
+
+1. Make the first real Telegram call and fix what it reveals.
+2. Shorten the pause between a phrase and its translation in calls, and keep calls alive in the background.
+3. Have native speakers check German and Polish; add ready translations for common phrases the models get wrong.
+4. Publish a signed release with licence notices inside the app, and translate the main documents into English.
+
+The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) (in Russian).
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. Especially useful now: tests on other phones, native German and Polish speakers, and examples of bad translations. Please remove personal data from logs and examples.
+
+Before sending a pull request, run `./gradlew testDebugUnitTest lintDebug`. Cloud APIs, analytics, closed SDKs and models with non-commercial or unknown licences are not accepted.
+
+## Author
+
+Created and maintained by [@aleksejworkers](https://github.com/aleksejworkers). The best way to get in touch is a GitHub issue. The code is written with [Claude Code](https://claude.com/claude-code), directed and tested on the phone by the author.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). It is required by espeak-ng inside the voice engine and by the pinned version of tinyasr. All components are listed in [docs/STACK.md](docs/STACK.md), models and the licence questions still open before a release in [docs/MODELS.md](docs/MODELS.md).
