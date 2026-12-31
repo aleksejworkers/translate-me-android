@@ -8,7 +8,7 @@ The use case that started it: a Russian speaker has to call an English-speaking 
 
 It translates phrase by phrase: you speak, the app translates, the other side hears a synthesized voice. It is not simultaneous interpreting.
 
-> **Early stage.** The offline translator works on a real phone. Telegram calls are implemented but have not yet been confirmed with a real call. There is no public release yet.
+> **Early stage.** The offline translator works on a real phone, and a first real Telegram call has succeeded. Delay, sound quality and long calls have not been measured yet. There is no public release yet.
 
 ## How it works
 
@@ -27,12 +27,12 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 
 **Works, confirmed on a phone** (moto g75 5G, Android 16)
 - Russian ↔ English translation of speech and typed text, with spoken output
+- Outgoing Telegram calls: the author signed in and made a first real call. Not measured yet: the delay, longer calls, other phones
 
 **Implemented, not yet confirmed on a phone or in real use**
 
 | Feature | What has been checked so far |
 |---|---|
-| Outgoing Telegram calls with translation both ways | TDLib starts and asks for a phone number under QEMU; sound went both ways between two linked NTgCalls instances on a computer. No real sign-in or call yet |
 | German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
@@ -110,7 +110,7 @@ On a GitHub runner the native part takes about 45 minutes the first time and is 
 
 ## Roadmap
 
-1. Make the first real Telegram call and fix what it reveals.
+1. Test Telegram calls with more people and phones, measure the delay and fix what comes up.
 2. Shorten the pause between a phrase and its translation in calls, and keep calls alive in the background.
 3. Have native speakers check German and Polish; add ready translations for common phrases the models get wrong.
 4. Publish a signed release with licence notices inside the app, and translate the main documents into English.
