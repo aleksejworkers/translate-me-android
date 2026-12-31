@@ -8,7 +8,7 @@ The use case that started it: a Russian speaker has to call an English-speaking 
 
 It translates phrase by phrase: you speak, the app translates, the other side hears a synthesized voice. It is not simultaneous interpreting.
 
-> **Early stage.** The offline translator works on a real phone, and a first real Telegram call has succeeded. Delay, sound quality and long calls have not been measured yet. There is no public release yet.
+> **Early stage.** The offline translator works on a real phone, and a first short Telegram call was translated both ways. The delay has not been measured in full, and long calls have not been tried. There is no public release yet.
 
 ## How it works
 
@@ -27,7 +27,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 
 **Works, confirmed on a phone** (moto g75 5G, Android 16)
 - Russian ↔ English translation of speech and typed text, with spoken output
-- Outgoing Telegram calls: the author signed in and made a first real call. Not measured yet: the delay, longer calls, other phones
+- Outgoing Telegram calls: a first real call of 48 seconds, Russian ↔ English, translated both ways. Not tried yet: longer calls, other phones
 
 **Implemented, not yet confirmed on a phone or in real use**
 
@@ -47,6 +47,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 - Of 26 everyday Russian phrases, 21 were translated well into English and 5 were not. For example, "перенести запись" (move the appointment) became "move the recording". The app can translate a phrase back, so you can see what the other person will understand.
 - Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense.
 - The recognizer often gets the hour wrong in times spoken as words ("quarter to five"). The app marks such phrases.
+- In the first call the engines were loading during the conversation, which added pauses of up to 3 s. They now load while the phone rings; this has not been tried in a real call yet.
 - For German or Polish four translation models are loaded at once: up to 844 MB of memory, measured under QEMU.
 
 These are small samples made by hand, not a benchmark.

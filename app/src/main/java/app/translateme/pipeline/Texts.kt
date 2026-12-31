@@ -14,6 +14,13 @@ fun languageOf(text: String, peer: Language, fallback: Language): Language {
     }
 }
 
+private val askingTheTime = Regex("сколько(\\s+сейчас)?\\s+врем(ени|я)(?=\\s*([?.!,]|$))", RegexOption.IGNORE_CASE)
+
+/** "Сколько времени?" became "How long?". Questions that go on, like "сколько времени это займёт", are translated well. */
+fun clearQuestion(text: String, language: Language): String =
+    if (language != Language.RU) text
+    else askingTheTime.replace(text) { if (it.value.first().isUpperCase()) "Который час" else "который час" }
+
 /** Keeps the line structure: lists and letters would otherwise melt into one paragraph. */
 fun Translator.translateLines(text: String): String =
     text.lines().joinToString("\n") { if (it.isBlank()) "" else translate(it.trim()).withoutExtraDash(it.trim()) }

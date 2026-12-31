@@ -14,6 +14,7 @@ import app.translateme.pipeline.Listening
 import app.translateme.pipeline.MicrophoneException
 import app.translateme.pipeline.Phase
 import app.translateme.pipeline.Problem
+import app.translateme.pipeline.clearQuestion
 import app.translateme.pipeline.languageOf
 import app.translateme.pipeline.sentences
 import app.translateme.pipeline.translateLines
@@ -41,6 +42,7 @@ class ConversationTest {
     private val logged = StringBuilder()
     private var script: Map<Int, List<AsrEvent>> = emptyMap()
     private var brokenTranslator = false
+    private val used = mutableListOf<String>()
 
     /** Replays events by chunk number, 100 ms each. */
     private inner class Session : RecognitionSession {
@@ -52,14 +54,17 @@ class ConversationTest {
 
     private val engines = object : EngineSet {
         override fun recognizer(language: Language) = object : SpeechRecognizer {
+            init { used += "asr $language" }
             override fun open(language: Language) = Session()
             override fun close() = Unit
         }
         override fun translator(from: Language, to: Language) = object : Translator {
+            init { used += "mt $from-$to" }
             override fun translate(text: String): String = if (brokenTranslator) error("broken") else (if (to == Language.EN || from == Language.EN) "$from[$text]" else "$from-$to[$text]")
             override fun close() = Unit
         }
         override fun voice(language: Language) = object : SpeechSynthesizer {
+            init { used += "tts $language" }
             override fun synthesize(text: String): Pcm { spoken += "$language:$text"; return Pcm(FloatArray(10), 10) }
             override fun close() = Unit
         }
@@ -228,6 +233,29 @@ class ConversationTest {
         assertEquals(listOf("Good day", "RU[Да]", "EN[Hello]"), talk.state.value.turns.map { it.translated }.distinct())
         assertEquals(Phase.IDLE, talk.state.value.phase)
         assertFalse(overlapped)
+    }
+
+    @Test fun `warming up loads all engines, says nothing and survives an error`() = runTest {
+        val talk = conversation()
+        talk.warmUp()
+        assertEquals(listOf("tts EN", "asr EN", "asr RU", "mt RU-EN", "mt EN-RU", "tts RU"), used)
+        assertTrue(spoken.isEmpty() && talk.state.value.turns.isEmpty())
+
+        brokenTranslator = true
+        talk.warmUp()
+        assertTrue("warm-up failed" in logged)
+        assertEquals(null, talk.state.value.problem)
+    }
+
+    @Test fun `asking the time is not asking how long`() {
+        mapOf(
+            "Добрый день, сколько времени?" to "Добрый день, который час?",
+            "Сколько сейчас времени" to "Который час",
+            "Сколько время?" to "Который час?",
+            "Сколько времени это займёт?" to "Сколько времени это займёт?",
+            "Сколько времени осталось?" to "Сколько времени осталось?",
+        ).forEach { (said, clear) -> assertEquals(clear, clearQuestion(said, Language.RU)) }
+        assertEquals("How long?", clearQuestion("How long?", Language.EN))
     }
 
     @Test fun `text helpers`() {

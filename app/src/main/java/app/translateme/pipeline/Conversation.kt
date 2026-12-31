@@ -127,6 +127,28 @@ class Conversation(
         mutable.update { s -> s.copy(turns = s.turns.map { if (it.id == turn.id) it.copy(back = back) else it }) }
     }
 
+    /** Loads everything a talk needs. Engine by engine, so that a phrase in between does not wait for all of them. */
+    suspend fun warmUp() {
+        val peer = state.value.peer
+        val steps = listOf<() -> Unit>(
+            { engines.voice(peer) },
+            { engines.recognizer(peer) },
+            { engines.recognizer(Language.RU) },
+            // The first translation is slower than the next ones.
+            { engines.translator(Language.RU, peer).translate("1") },
+            { engines.translator(peer, Language.RU).translate("1") },
+            { engines.voice(Language.RU) },
+        )
+        try {
+            for (step in steps) withContext(engineContext) { step() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The same error is shown when the engine is really needed.
+            log("warm-up failed", e)
+        }
+    }
+
     /** Engines are swapped only after the running turn has let go of them. */
     fun setPeer(peer: Language) = start {
         mutable.update { it.copy(peer = peer) }
@@ -210,7 +232,7 @@ class Conversation(
 
     /** The text that was really translated and its translation. */
     private fun translated(text: String, from: Language, to: Language): Pair<String, String> {
-        val source = digitsFirst(text, from)
+        val source = digitsFirst(clearQuestion(text, from), from)
         return source to engines.translator(from, to).translateLines(source)
     }
 
@@ -228,13 +250,15 @@ class Conversation(
         }
         val turn = Turn(nextId++, from, to, text, if (to == Language.EN) amPm(translated) else translated, doubt = doubt)
         mutable.update { it.copy(turns = it.turns + turn, draft = "") }
-        if (state.value.voice) speak(turn)
+        if (state.value.voice) speak(turn) { log("$from-$to voice ready ${(System.nanoTime() - start) / 1_000_000}ms after the phrase", null) }
     }
 
-    private suspend fun speak(turn: Turn) {
+    private suspend fun speak(turn: Turn, onReady: () -> Unit = {}) {
         mutable.update { it.copy(phase = Phase.SPEAKING, speaker = turn.from) }
-        for (sentence in sentences(turn.translated)) {
-            play(withContext(engineContext) { engines.voice(turn.to).synthesize(sentence) }, turn.to)
+        sentences(turn.translated).forEachIndexed { index, sentence ->
+            val pcm = withContext(engineContext) { engines.voice(turn.to).synthesize(sentence) }
+            if (index == 0) onReady()
+            play(pcm, turn.to)
         }
     }
 

@@ -62,13 +62,16 @@ class TelegramCalls(
                 peer,
             )
             mutable.value = ActiveCall(call, conversation)
+            // While the phone rings there is time to load the engines; doing it during the talk made the pauses long.
+            val warmUp = ui.launch { conversation.warmUp() }
             ui.launch {
                 val answered = call.state.first { it.phase == CallPhase.TALKING || it.phase == CallPhase.ENDED }
-                if (answered.phase == CallPhase.ENDED) return@launch
+                if (answered.phase == CallPhase.ENDED) return@launch warmUp.cancel()
                 conversation.listenWhenIdle = peer
                 conversation.say(greeting.first, greeting.second, Language.RU)
                 call.state.first { it.phase == CallPhase.ENDED }
                 conversation.listenWhenIdle = null
+                warmUp.cancel()
             }
         }
     }
