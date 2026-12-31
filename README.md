@@ -48,7 +48,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 - Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense.
 - The recognizer often gets the hour wrong in times spoken as words ("quarter to five"). The app marks such phrases.
 - In the first call the engines were loading during the conversation, which added pauses of up to 3 s. They now load while the phone rings; this has not been tried in a real call yet.
-- For German or Polish four translation models are loaded at once: up to 844 MB of memory, measured under QEMU.
+- For German or Polish four translation models are loaded at once: about 400 MB of memory, 510 MB at the peak, measured under QEMU.
 
 These are small samples made by hand, not a benchmark.
 
@@ -77,6 +77,7 @@ app/src/main/assets/models.json   addresses, sizes and SHA-256 of the models
 app/src/test/                     unit tests
 native/asr/      Rust: JNI over tinyasr
 native/mt/       C++: JNI over Bergamot and a command-line check
+native/patches/  two patches that halve the memory of Bergamot
 scripts/         pinned versions, sources, native builds
 docs/            design documents (in Russian)
 LOG.md           development log, failures included (in Russian)

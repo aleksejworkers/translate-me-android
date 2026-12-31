@@ -1,0 +1,56 @@
+diff --git a/src/translator/scorers.cpp b/src/translator/scorers.cpp
+index 8423e2f..d0767c9 100644
+--- a/src/translator/scorers.cpp
++++ b/src/translator/scorers.cpp
+@@ -47,7 +47,7 @@ Ptr<Scorer> scorerByType(const std::string& fname,
+   return New<ScorerWrapper>(encdec, fname, weight, ptr);
+ }
+ 
+-std::vector<Ptr<Scorer>> createScorers(Ptr<Options> options, const std::vector<std::vector<io::Item>> models) {
++std::vector<Ptr<Scorer>> createScorers(Ptr<Options> options, std::vector<std::vector<io::Item>> models) {
+   std::vector<Ptr<Scorer>> scorers;
+ 
+   std::vector<float> weights(models.size(), 1.f);
+@@ -56,7 +56,7 @@ std::vector<Ptr<Scorer>> createScorers(Ptr<Options> options, const std::vector<s
+ 
+   bool isPrevRightLeft = false;  // if the previous model was a right-to-left model
+   size_t i = 0;
+-  for(auto items : models) {
++  for(auto& items : models) {
+     std::string fname = "F" + std::to_string(i);
+ 
+     // load options specific for the scorer
+@@ -100,7 +100,7 @@ std::vector<Ptr<Scorer>> createScorers(Ptr<Options> options) {
+     model_items.push_back(std::move(items));
+   }
+ 
+-  return createScorers(options, model_items);
++  return createScorers(options, std::move(model_items));
+ }
+ 
+ std::vector<Ptr<Scorer>> createScorers(Ptr<Options> options, const std::vector<const void*>& ptrs) {
+diff --git a/src/translator/scorers.h b/src/translator/scorers.h
+index 72ebff5..9ffc1fc 100755
+--- a/src/translator/scorers.h
++++ b/src/translator/scorers.h
+@@ -83,7 +83,7 @@ public:
+                 std::vector<io::Item>& items)
+       : Scorer(name, weight),
+         encdec_(std::static_pointer_cast<IEncoderDecoder>(encdec)),
+-        items_(items),
++        items_(std::move(items)),
+         ptr_{0} {}
+ 
+   ScorerWrapper(Ptr<models::IModel> encdec,
+@@ -107,8 +107,10 @@ public:
+ 
+   virtual void init(Ptr<ExpressionGraph> graph) override {
+     graph->switchParams(getName());
+-    if(!items_.empty())
++    if(!items_.empty()) {
+       encdec_->load(graph, items_);
++      std::vector<io::Item>().swap(items_);  // the graph has its own copy now
++    }
+     else if(ptr_)
+       encdec_->mmap(graph, ptr_);
+     else

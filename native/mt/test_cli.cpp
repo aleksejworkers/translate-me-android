@@ -1,5 +1,8 @@
 // Check without a phone, natively or under qemu-aarch64.
+#include <malloc.h>
+
 #include <exception>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -15,6 +18,18 @@ extern "C" int __android_log_write(int, const char*, const char*) { return 0; }
 extern "C" int __android_log_vprint(int, const char*, const char*, va_list) { return 0; }
 #endif
 
+// The first number is what the app logs as native memory. The second includes the emulator, so compare runs with each other.
+void printMemory(const char* when) {
+  std::string rss;
+  std::ifstream status("/proc/self/status");
+  for (std::string line; std::getline(status, line);) {
+    if (line.rfind("VmRSS:", 0) == 0 || line.rfind("VmHWM:", 0) == 0) rss += " " + line;
+  }
+  const auto info = mallinfo();
+  // mallinfo has 32-bit fields on some systems.
+  std::cerr << "memory " << when << ": allocated " << static_cast<size_t>(info.uordblks) / 1000000 << " MB," << rss << "\n";
+}
+
 // All models live in one process, as in the app: "MODEL VOCAB SHORTLIST" may be repeated.
 // Then every line goes through them one after another, like Russian - English - German - English - Russian.
 int main(int argc, char** argv) {
@@ -29,9 +44,11 @@ int main(int argc, char** argv) {
       // The app loads the second direction only after the first one has been used.
       chain.back()->translate("1");
     }
+    printMemory("after loading");
     for (std::string line; std::getline(std::cin, line);) {
       for (auto& translator : chain) std::cout << (line = translator->translate(line)) << std::endl;
     }
+    printMemory("after translating");
     // The app frees models when another language is chosen; the rest must keep working.
     while (chain.size() > 1) {
       chain.erase(chain.begin());

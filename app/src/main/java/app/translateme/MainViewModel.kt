@@ -3,7 +3,6 @@ package app.translateme
 import android.app.Application
 import android.content.Context
 import android.os.Build
-import android.os.Debug
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -22,6 +21,7 @@ import app.translateme.engine.TinyAsr
 import app.translateme.engine.TinyLid
 import app.translateme.engine.Translator
 import app.translateme.log.AppLog
+import app.translateme.log.memoryUse
 import app.translateme.models.ModelDownloader
 import app.translateme.models.NotEnoughSpaceException
 import app.translateme.models.parseManifest
@@ -108,7 +108,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         private fun <T> timed(name: String, load: () -> T): T {
             val start = System.nanoTime()
-            return load().also { log.write("engines", "$name loaded in ${(System.nanoTime() - start) / 1_000_000}ms, native memory ${Debug.getNativeHeapAllocatedSize() / 1_000_000} MB") }
+            return load().also { log.write("engines", "$name loaded in ${(System.nanoTime() - start) / 1_000_000}ms, ${memoryUse()}") }
         }
     }
 

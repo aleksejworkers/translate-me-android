@@ -17,7 +17,7 @@
 | Что делает | Чем | Версия | Язык | Лицензия |
 |---|---|---|---|---|
 | Речь в текст | [tinyasr](https://github.com/dkaraush/tinyasr) | коммит `39021c5` | Rust | GPL-3.0+ |
-| Перевод | [Bergamot](https://github.com/niedev/bergamot-translator) на основе Marian | коммит `2389f47` | C++ | MPL-2.0, Marian — MIT |
+| Перевод | [Bergamot](https://github.com/niedev/bergamot-translator) на основе Marian | коммит `2389f47`, два наших патча для памяти в `native/patches` | C++ | MPL-2.0, Marian — MIT |
 | Текст в голос | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), голоса Piper, внутри espeak-ng и ONNX Runtime | 1.13.8 | C++ | Apache-2.0, espeak-ng — GPL-3.0+ |
 
 Обёртки для Android наши: `native/asr` (Rust, `jni` 0.21) и `native/mt` (C++).

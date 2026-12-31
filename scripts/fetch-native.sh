@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/versions.env
+root=$PWD
 third=native/third_party
 mkdir -p "$third" app/libs
 
@@ -31,6 +32,13 @@ if [ ! -f "$berg/.fetched" ]; then
   git -C "$berg/3rd_party/marian-dev/src/3rd_party/ruy" submodule update -q --init --depth 1 third_party/cpuinfo || true
   touch "$berg/.fetched"
 fi
+# The engine keeps two extra copies of every model in memory, see docs/TECH_ANALYSIS.md.
+apply_patch() { # directory name
+  local patch="$root/native/patches/$2.patch"
+  git -C "$1" apply --reverse --check "$patch" 2>/dev/null || git -C "$1" apply "$patch"
+}
+apply_patch "$berg" bergamot-translator
+apply_patch "$berg/3rd_party/marian-dev" marian-dev
 
 aar="app/libs/sherpa-onnx-$SHERPA_VERSION.aar"
 check() { echo "$SHERPA_SHA256  $1" | sha256sum -c --quiet - 2>/dev/null; }

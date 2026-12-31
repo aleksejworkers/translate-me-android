@@ -1,0 +1,14 @@
+diff --git a/src/translator/translation_model.cpp b/src/translator/translation_model.cpp
+index 6f8dd4d..c792e04 100644
+--- a/src/translator/translation_model.cpp
++++ b/src/translator/translation_model.cpp
+@@ -97,6 +97,9 @@ void TranslationModel::loadBackend(size_t idx) {
+     }
+   }
+   graph->forward();
++
++  // The graph has its own copy now. Another replica would read the file again.
++  if (options_->hasAndNotEmpty("models")) memory_.models.clear();
+ }
+ 
+ // Make request process is shared between Async and Blocking workflow of translating.

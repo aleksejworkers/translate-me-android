@@ -6,6 +6,7 @@ import app.translateme.BuildConfig
 import app.translateme.audio.Speaker
 import app.translateme.audio.microphone
 import app.translateme.engine.Language
+import app.translateme.log.memoryUse
 import app.translateme.pipeline.Conversation
 import app.translateme.pipeline.EngineSet
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +73,7 @@ class TelegramCalls(
                 call.state.first { it.phase == CallPhase.ENDED }
                 conversation.listenWhenIdle = null
                 warmUp.cancel()
+                log(memoryUse(), null)
             }
         }
     }

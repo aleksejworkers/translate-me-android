@@ -7,6 +7,7 @@ import app.translateme.engine.RecognitionSession
 import app.translateme.engine.SpeechRecognizer
 import app.translateme.engine.SpeechSynthesizer
 import app.translateme.engine.Translator
+import app.translateme.log.memoryUse
 import app.translateme.pipeline.Conversation
 import app.translateme.pipeline.Doubt
 import app.translateme.pipeline.EngineSet
@@ -245,6 +246,11 @@ class ConversationTest {
         talk.warmUp()
         assertTrue("warm-up failed" in logged)
         assertEquals(null, talk.state.value.problem)
+    }
+
+    @Test fun `memory is read from the process status`() {
+        assertEquals("memory 429 MB, peak 466 MB", memoryUse("Name:\tapp\nVmHWM:\t  466480 kB\nVmRSS:\t  429208 kB\n"))
+        assertEquals("memory ? MB, peak ? MB", memoryUse(""))
     }
 
     @Test fun `asking the time is not asking how long`() {
