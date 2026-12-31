@@ -65,6 +65,53 @@ class NumbersTest {
         "Полвека назад", "Мне сорок пять лет.", "Мы ждали три часа.", "Половина первого курса", "Кофе без сахара", "Полный час",
     ).forEach { assertEquals(it, digitsFirst(it, Language.RU)) }
 
+    @Test fun germanTimes() = check(
+        Language.DE,
+        "Am Freitag um halb vier." to "Am Freitag um 3:30.",
+        "Halb eins passt." to "12:30 passt.",
+        "Um halb 4 am Nachmittag" to "Um 15:30",
+        "Um Viertel nach drei" to "Um 3:15",
+        "Um viertel vor neun" to "Um 8:45",
+        "Um dreiviertel acht" to "Um 7:45",
+        "um viertel vier" to "um 3:15",
+        "Um zehn vor drei" to "Um 2:50",
+        "Um fünf nach halb zehn" to "Um 9:35",
+        "Um fünf vor halb zehn" to "Um 9:25",
+        "Um fünfzehn Uhr dreißig." to "Um 15:30.",
+        "Um drei Uhr nachmittags" to "Um 15:00",
+        "Um 15 Uhr 30" to "Um 15:30",
+        "Zwischen acht und zwölf Uhr" to "Zwischen acht und 12:00",
+        "Um acht abends" to "Um 20:00",
+        "Um sieben Uhr morgens" to "Um 7:00",
+        "Null eins sieben zwei" to "0172",
+    )
+
+    @Test fun germanIsLeftAlone() = listOf(
+        "Zwei Tabletten dreimal am Tag.", "Eine halbe Stunde", "Um 15:30 Uhr", "Ich habe eine Uhr.", "Zehn Minuten warten", "Nach drei Tagen",
+    ).forEach { assertEquals(it, digitsFirst(it, Language.DE)) }
+
+    @Test fun polishTimes() = check(
+        Language.PL,
+        "W piątek o wpół do czwartej mamy termin." to "W piątek o 3:30 mamy termin.",
+        "Wpół do pierwszej." to "12:30.",
+        "Kwadrans po trzeciej" to "3:15",
+        "Za kwadrans dziewiąta" to "8:45",
+        "kwadrans przed dziewiątą" to "8:45",
+        "dziesięć po drugiej" to "2:10",
+        "za dziesięć trzecia" to "2:50",
+        "o piętnastej trzydzieści" to "o 15:30",
+        "o dwudziestej pierwszej piętnaście" to "o 21:15",
+        "o trzeciej po południu" to "o 15:00",
+        "o ósmej rano" to "o 8:00",
+        "o ósmej wieczorem" to "o 20:00",
+        "do 8:30 wieczorem" to "do 20:30",
+        "pięć zero jeden dwa" to "5012",
+    )
+
+    @Test fun polishIsLeftAlone() = listOf(
+        "Dwie tabletki trzy razy dziennie.", "Pół godziny", "Po drugiej stronie ulicy", "Za pięć minut", "O 15:30", "W czwartek po południu",
+    ).forEach { assertEquals(it, digitsFirst(it, Language.PL)) }
+
     @Test fun afternoonForEnglishReaders() {
         assertEquals("At 3:30 PM, 10:30 and 12:05 AM.", amPm("At 15:30, 10:30 and 0:05."))
         assertEquals("Score 25:10, 1:02:03", amPm("Score 25:10, 1:02:03"))

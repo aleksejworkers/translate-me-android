@@ -51,12 +51,12 @@ class ConversationTest {
     }
 
     private val engines = object : EngineSet {
-        override fun recognizer() = object : SpeechRecognizer {
+        override fun recognizer(language: Language) = object : SpeechRecognizer {
             override fun open(language: Language) = Session()
             override fun close() = Unit
         }
-        override fun translator(from: Language) = object : Translator {
-            override fun translate(text: String): String = if (brokenTranslator) error("broken") else "$from[$text]"
+        override fun translator(from: Language, to: Language) = object : Translator {
+            override fun translate(text: String): String = if (brokenTranslator) error("broken") else (if (to == Language.EN || from == Language.EN) "$from[$text]" else "$from-$to[$text]")
             override fun close() = Unit
         }
         override fun voice(language: Language) = object : SpeechSynthesizer {
@@ -77,9 +77,7 @@ class ConversationTest {
     }
 
     private fun TestScope.conversation(microphone: () -> Flow<FloatArray> = endlessMicrophone, play: suspend (Pcm) -> Unit = { delay(1_000) }) =
-        Conversation(this, StandardTestDispatcher(testScheduler), engines, { microphone() }, { pcm, _ -> overlapped = overlapped || recording; play(pcm) }) { m, e ->
-            logged.append(m).append(e)
-        }
+        Conversation(this, StandardTestDispatcher(testScheduler), engines, { microphone() }, { pcm, _ -> overlapped = overlapped || recording; play(pcm) }, { m, e -> logged.append(m).append(e) })
 
     @Test fun `speech is translated and spoken with the microphone off`() = runTest {
         script = mapOf(5 to listOf(AsrEvent.Partial("Добрый")), 9 to listOf(AsrEvent.Commit("Добрый день."), AsrEvent.EndOfUtterance(0.9f)))
@@ -105,6 +103,21 @@ class ConversationTest {
         talk.stopListening()
         advanceUntilIdle()
         assertEquals("Hello there.", talk.state.value.turns.single().original)
+    }
+
+    @Test fun `another language changes the translation, the voice and typed text`() = runTest {
+        val talk = conversation()
+        talk.setPeer(Language.PL)
+        advanceUntilIdle()
+        talk.translate("Добрый день")
+        advanceUntilIdle()
+        talk.translate("Źdźbło")
+        advanceUntilIdle()
+        talk.checkBack(talk.state.value.turns.first())
+        advanceUntilIdle()
+        assertEquals(listOf("RU-PL[Добрый день]", "PL-RU[Źdźbło]"), talk.state.value.turns.map { it.translated })
+        assertEquals("PL-RU[RU-PL[Добрый день]]", talk.state.value.turns.first().back)
+        assertEquals(listOf("PL:RU-PL[Добрый день]", "RU:PL-RU[Źdźbło]"), spoken)
     }
 
     @Test fun `silence is reported and not translated`() = runTest {
@@ -218,10 +231,10 @@ class ConversationTest {
     }
 
     @Test fun `text helpers`() {
-        assertEquals(Language.RU, languageOf("Оплата через PayPal", Language.EN))
-        assertEquals(Language.EN, languageOf("Hello, Иван and all", Language.RU))
-        assertEquals(Language.EN, languageOf("10:30", Language.EN))
+        assertEquals(Language.RU, languageOf("Оплата через PayPal", Language.EN, Language.EN))
+        assertEquals(Language.EN, languageOf("Hello, Иван and all", Language.EN, Language.RU))
+        assertEquals(Language.EN, languageOf("10:30", Language.DE, Language.EN))
         assertEquals(listOf("Привет!", "Как дела?", "Хорошо"), sentences("Привет! Как дела?\n\n—\nХорошо"))
-        assertEquals("RU[а]\n\nRU[б]", engines.translator(Language.RU).translateLines("а\n\n б "))
+        assertEquals("RU[а]\n\nRU[б]", engines.translator(Language.RU, Language.EN).translateLines("а\n\n б "))
     }
 }

@@ -54,7 +54,7 @@
     <string name="translator_hint">Нажмите кнопку и говорите или напишите текст внизу. Язык текста приложение узнаёт по буквам. Всё переводится на этом телефоне и нигде не сохраняется.</string>
     <string name="type_text">Текст для перевода</string>
     <string name="speak">Озвучить</string>
-    <string name="copy">Копировать</string>
+    <string name="copy">Копировать перевод</string>
     <string name="edit">Исправить</string>
     <string name="check_back">Как это поймут</string>
     <string name="back_translation">Обратный перевод: %1$s</string>
@@ -92,7 +92,7 @@
     <string name="tg_error_code">Код неверный или устарел.</string>
     <string name="tg_error_password">Пароль неверный.</string>
     <string name="tg_error_flood">Слишком много попыток. Telegram просит подождать: %1$s</string>
-    <string name="tg_contacts_intro">Собеседник отвечает в обычном Telegram. Он говорит по-английски, вы — по-русски.</string>
+    <string name="tg_contacts_intro">Собеседник отвечает в обычном Telegram. Его язык: %1$s, вы говорите по-русски.</string>
     <string name="tg_search">Поиск</string>
     <string name="tg_call">Позвонить</string>
     <string name="tg_log_out">Выйти из аккаунта</string>
@@ -111,4 +111,9 @@
     <string name="tg_say">Сказать</string>
     <string name="tg_hang_up">Завершить звонок</string>
     <string name="tg_close">Закрыть</string>
+    <string name="copied">Скопировано</string>
+    <string name="russian">Русский</string>
+    <string name="english">Английский</string>
+    <string name="german">Немецкий</string>
+    <string name="polish">Польский</string>
 </resources>

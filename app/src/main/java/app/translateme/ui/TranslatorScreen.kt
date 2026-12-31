@@ -7,7 +7,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +23,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -97,7 +101,7 @@ fun TranslatorScreen(conversation: Conversation, input: String, onInput: (String
             ) { Text(stringResource(R.string.translate)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Language.entries.forEach { TalkButton(it, state, { talk(it) }, Modifier.weight(1f)) }
+            listOf(Language.RU, state.peer).forEach { TalkButton(it, state, { talk(it) }, Modifier.weight(1f)) }
         }
     }
 }
@@ -118,8 +122,8 @@ private fun TurnCard(turn: Turn, conversation: Conversation, onEdit: (String) ->
     val context = LocalContext.current
     Card(colors = CardDefaults.cardColors(containerColor = turn.from.container())) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("${turn.from.name} → ${turn.from.other.name}", style = MaterialTheme.typography.labelMedium)
-            Text(turn.translated, style = MaterialTheme.typography.headlineSmall)
+            Text("${turn.from.name} → ${turn.to.name}", style = MaterialTheme.typography.labelMedium)
+            SelectionContainer { Text(turn.translated, style = MaterialTheme.typography.headlineSmall) }
             Text(turn.original, style = MaterialTheme.typography.bodyMedium)
             turn.doubt?.let {
                 val text = when (it) {
@@ -129,9 +133,9 @@ private fun TurnCard(turn: Turn, conversation: Conversation, onEdit: (String) ->
                 Text(stringResource(text), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
             turn.back?.let { Text(stringResource(R.string.back_translation, it), style = MaterialTheme.typography.bodyMedium) }
+            Button({ context.copy(turn.translated) }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.copy)) }
             FlowRow {
                 TextButton({ conversation.repeat(turn) }) { Text(stringResource(R.string.speak)) }
-                TextButton({ context.copy(turn.translated) }) { Text(stringResource(R.string.copy)) }
                 TextButton({ onEdit(turn.original) }) { Text(stringResource(R.string.edit)) }
                 if (turn.back == null) TextButton({ conversation.checkBack(turn) }) { Text(stringResource(R.string.check_back)) }
             }
@@ -170,8 +174,12 @@ internal fun TalkButton(language: Language, state: ConversationState, onClick: (
     val colors = MaterialTheme.colorScheme
     val label = when {
         active -> R.string.talk_done
-        language == Language.RU -> R.string.talk_ru
-        else -> R.string.talk_en
+        else -> when (language) {
+            Language.RU -> R.string.talk_ru
+            Language.EN -> R.string.talk_en
+            Language.DE -> R.string.talk_de
+            Language.PL -> R.string.talk_pl
+        }
     }
     Button(
         onClick,
@@ -203,8 +211,27 @@ fun VoiceSwitch(conversation: Conversation) {
 private fun Language.container() =
     if (this == Language.RU) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer
 
-private fun Context.copy(text: String) =
+private fun Context.copy(text: String) {
     getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    // Newer versions of Android confirm it themselves.
+    if (Build.VERSION.SDK_INT < 33) Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
+}
+
+/** Whom the owner talks to. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PeerPicker(peer: Language, enabled: Boolean, onChoose: (Language) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Language.peers.forEach { FilterChip(peer == it, { onChoose(it) }, { Text(stringResource(it.title())) }, enabled = enabled) }
+    }
+}
+
+internal fun Language.title() = when (this) {
+    Language.RU -> R.string.russian
+    Language.EN -> R.string.english
+    Language.DE -> R.string.german
+    Language.PL -> R.string.polish
+}
 
 private fun Context.openAppSettings() {
     runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))) }

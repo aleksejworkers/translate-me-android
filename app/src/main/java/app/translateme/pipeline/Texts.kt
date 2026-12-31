@@ -3,14 +3,14 @@ package app.translateme.pipeline
 import app.translateme.engine.Language
 import app.translateme.engine.Translator
 
-/** Russian and English use different letters, so typed text does not need a direction switch. */
-fun languageOf(text: String, fallback: Language): Language {
+/** Russian uses other letters than [peer], so typed text does not need a direction switch. */
+fun languageOf(text: String, peer: Language, fallback: Language): Language {
     val cyrillic = text.count { it in '\u0400'..'\u04FF' }
-    val latin = text.count { it in 'a'..'z' || it in 'A'..'Z' }
+    val latin = text.count { it.isLetter() && it < '\u0250' }
     return when {
         cyrillic == latin -> fallback
         cyrillic > latin -> Language.RU
-        else -> Language.EN
+        else -> peer
     }
 }
 

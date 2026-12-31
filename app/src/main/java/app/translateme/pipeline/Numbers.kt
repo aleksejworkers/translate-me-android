@@ -7,7 +7,12 @@ import app.translateme.engine.Language
  * risky numbers are written as digits before the translation. Numbers that survive as words are left alone.
  */
 fun digitsFirst(text: String, language: Language): String =
-    if (language == Language.RU) RussianNumbers.toDigits(text) else EnglishNumbers.toDigits(text)
+    when (language) {
+        Language.RU -> RussianNumbers.toDigits(text)
+        Language.EN -> EnglishNumbers.toDigits(text)
+        Language.DE -> GermanNumbers.toDigits(text)
+        Language.PL -> PolishNumbers.toDigits(text)
+    }
 
 private val clock = Regex("(?<![\\d:])([01]?\\d|2[0-3]):([0-5]\\d)(?![\\d:])")
 
@@ -33,16 +38,32 @@ fun lostNumber(source: String, translated: String): Boolean {
     return digits(source).filter { it.length > 1 }.any { !kept.remove(it) }
 }
 
-private fun time(hour: Int, minute: Int) = "%d:%02d".format(java.util.Locale.ROOT, hour, minute)
+internal fun time(hour: Int, minute: Int) = "%d:%02d".format(java.util.Locale.ROOT, hour, minute)
 
 /** The hour before [hour] on a 12-hour dial: "a quarter to one" is 12:45. */
-private fun before(hour: Int) = if (hour == 1) 12 else hour - 1
+internal fun before(hour: Int) = if (hour == 1) 12 else hour - 1
 
-private fun words(map: Map<String, Int>) = map.keys.sortedByDescending(String::length).joinToString("|") { it.replace(" ", "[\\s-]+") }
+internal fun words(map: Map<String, Int>) = map.keys.sortedByDescending(String::length).joinToString("|") { it.replace(" ", "[\\s-]+") }
 
-private fun Map<String, Int>.value(word: String): Int = word.toIntOrNull() ?: getValue(word.lowercase().replace(Regex("[\\s-]+"), " "))
+internal fun Map<String, Int>.value(word: String): Int = word.toIntOrNull() ?: getValue(word.lowercase().replace(Regex("[\\s-]+"), " "))
 
-private fun rule(pattern: String) = Regex("(?<![\\p{L}\\d:])$pattern(?![\\p{L}\\d]|:\\d)", RegexOption.IGNORE_CASE)
+/** [minutes] after or before [hour] on a 12-hour dial. */
+internal fun offset(minutes: Int, after: Boolean, hour: Int) = if (after) time(hour, minutes) else time(before(hour), 60 - minutes)
+
+internal enum class DayPart { MORNING, AFTERNOON, NIGHT }
+
+/** An hour of a 12-hour dial on the 24-hour one. */
+internal fun dayHour(hour: Int, part: DayPart) = when (part) {
+    DayPart.MORNING -> hour % 12
+    DayPart.AFTERNOON -> hour % 12 + 12
+    DayPart.NIGHT -> if (hour in 9..11) hour + 12 else hour % 12
+}
+
+/** "Five five one" as "551". */
+internal fun spelled(text: String, digits: Map<String, Int>) =
+    text.lowercase().split(Regex("[\\s,-]+")).joinToString("") { "${digits.getValue(it)}" }
+
+internal fun rule(pattern: String) = Regex("(?<![\\p{L}\\d:])$pattern(?![\\p{L}\\d]|:\\d)", RegexOption.IGNORE_CASE)
 
 private object EnglishNumbers {
     private val units = "one two three four five six seven eight nine".split(" ").withIndex().associate { it.value to it.index + 1 }
@@ -140,7 +161,7 @@ private object RussianNumbers {
         .replace(period, ::withPeriod)
         .replace(oneAndHalfThousand, "1500")
         .replace(oneAndHalf, "1,5")
-        .replace(digitByDigit) { match -> match.value.lowercase().split(Regex("[\\s,-]+")).joinToString("") { "${digits.getValue(it)}" } }
+        .replace(digitByDigit) { spelled(it.value, digits) }
 
     private fun ordinal(word: String) = ordinals.value(word.lowercase().replace('ё', 'е'))
 
@@ -154,11 +175,11 @@ private object RussianNumbers {
     private fun withPeriod(match: MatchResult): String {
         val (preposition, clockHour, minute, hourWord, period) = match.destructured
         val hour = if (clockHour.isEmpty()) hours.value(hourWord) else clockHour.toInt()
-        val value = when (period.lowercase()) {
-            "дня", "вечера" -> hour % 12 + 12
-            "ночи" -> if (hour in 9..11) hour + 12 else hour % 12
-            else -> hour % 12
+        val part = when (period.lowercase()) {
+            "дня", "вечера" -> DayPart.AFTERNOON
+            "ночи" -> DayPart.NIGHT
+            else -> DayPart.MORNING
         }
-        return "$preposition ${time(value, minute.toIntOrNull() ?: 0)}"
+        return "$preposition ${time(dayHour(hour, part), minute.toIntOrNull() ?: 0)}"
     }
 }

@@ -26,6 +26,8 @@ class ModelDownloader(
 ) {
     val totalBytes: Long = files.sumOf { it.size }
 
+    fun missingBytes(): Long = files.filterNot(::isInstalled).sumOf { it.size }
+
     fun file(path: String) = File(root, path)
 
     fun isReady(): Boolean = files.all(::isInstalled)

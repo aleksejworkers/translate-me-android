@@ -46,23 +46,26 @@ class TelegramCalls(
         account.start()
     }
 
-    /** [greeting] is said in both languages: shown to the owner and spoken to the other person. */
-    fun call(contact: Contact, greeting: Pair<String, String>) {
+    val busy get() = mutable.value?.call?.state?.value?.phase.let { it != null && it != CallPhase.ENDED }
+
+    /** [greeting] is shown to the owner in Russian and spoken to the other person in the language of [peer]. */
+    fun call(contact: Contact, greeting: Pair<String, String>, peer: Language) {
         scope.launch {
-            if (mutable.value?.call?.state?.value?.phase?.let { it != CallPhase.ENDED } == true) return@launch
+            if (busy) return@launch
             val media = NtgMedia(log)
             val call = TelegramCall(scope, td, contact.id, contact.name, NtgMedia.protocol(), media, NtgMedia::base64, NtgMedia::bytes, log)
             val conversation = Conversation(
                 ui, engineContext, engines,
-                microphone = { from -> if (from == Language.EN) media.incoming else microphone() },
-                play = { pcm, voice -> if (voice == Language.EN) media.say(pcm) else speaker.play(pcm) },
+                microphone = { from -> if (from == peer) media.incoming else microphone() },
+                play = { pcm, voice -> if (voice == peer) media.say(pcm) else speaker.play(pcm) },
                 log,
+                peer,
             )
             mutable.value = ActiveCall(call, conversation)
             ui.launch {
                 val answered = call.state.first { it.phase == CallPhase.TALKING || it.phase == CallPhase.ENDED }
                 if (answered.phase == CallPhase.ENDED) return@launch
-                conversation.listenWhenIdle = Language.EN
+                conversation.listenWhenIdle = peer
                 conversation.say(greeting.first, greeting.second, Language.RU)
                 call.state.first { it.phase == CallPhase.ENDED }
                 conversation.listenWhenIdle = null

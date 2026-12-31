@@ -3,9 +3,14 @@ package app.translateme.engine
 enum class Language(val code: String) {
     RU("ru"),
     EN("en"),
+    DE("de"),
+    PL("pl"),
     ;
 
-    val other: Language get() = if (this == RU) EN else RU
+    companion object {
+        /** The owner always speaks Russian; these are for the other person. */
+        val peers = entries - RU
+    }
 }
 
 /** Mono audio, samples in [-1, 1]. */

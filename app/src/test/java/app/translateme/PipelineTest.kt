@@ -12,6 +12,7 @@ import app.translateme.engine.Translator
 import app.translateme.engine.parseAsrEvents
 import app.translateme.log.AppLog
 import app.translateme.pipeline.ChainTest
+import app.translateme.pipeline.EngineSet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,35 +35,33 @@ class PipelineTest {
     }
 
     private fun chain(recognized: String) = ChainTest(
-        recognizer(recognized),
-        object : LanguageDetector {
-            override fun detect(pcm: FloatArray, candidates: List<Language>) = Detection(Language.RU, 0.9f)
-            override fun close() = Unit
-        },
-        Language.entries.associateWith { from ->
-            object : Translator {
-                override fun translate(text: String) = "$from>$text"
+        object : EngineSet {
+            override fun recognizer(language: Language) = recognizer(recognized)
+            override fun translator(from: Language, to: Language) = object : Translator {
+                override fun translate(text: String) = "$from-$to>$text"
                 override fun close() = Unit
             }
-        },
-        Language.entries.associateWith {
-            object : SpeechSynthesizer {
+            override fun voice(language: Language) = object : SpeechSynthesizer {
                 override fun synthesize(text: String) = Pcm(FloatArray(22_050), 22_050)
                 override fun close() = Unit
             }
         },
+        object : LanguageDetector {
+            override fun detect(pcm: FloatArray, candidates: List<Language>) = Detection(Language.RU, 0.9f)
+            override fun close() = Unit
+        },
     )
 
     @Test fun runsEveryStep() {
-        val result = chain("привет").run("привет", Language.RU)
+        val result = chain("привет").run("привет", Language.RU, Language.DE)
         assertEquals("привет", result.recognized)
-        assertEquals("RU>привет", result.translated)
+        assertEquals("RU-DE>привет", result.translated)
         assertEquals(listOf("tts-in", "lid", "asr", "mt", "tts-out"), result.timings.map { it.first })
         assertTrue(closed)
     }
 
     @Test fun silenceIsNotTranslated() {
-        val result = chain("").run("привет", Language.RU)
+        val result = chain("").run("привет", Language.RU, Language.DE)
         assertEquals("", result.translated)
         assertEquals(0, result.speech.samples.size)
     }

@@ -88,6 +88,150 @@
       "sha256": "24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b",
       "unpack": "tar.bz2",
       "license": "Public domain (dataset)"
+    },
+    {
+      "path": "asr/fr-de.tzf",
+      "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/fr-de.tzf.gz",
+      "size": 32274593,
+      "sha256": "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226",
+      "unpack": "gz",
+      "license": "GPL-3.0-or-later",
+      "pack": "de"
+    },
+    {
+      "path": "mt/ende/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/model.ende.intgemm.alphas.bin.gz",
+      "size": 22992073,
+      "sha256": "e3a74458faba3ab2752ed8355c5e3979f13395279c8fc1bd3f54a3c2316e4975",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "de"
+    },
+    {
+      "path": "mt/ende/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/lex.50.50.ende.s2t.bin.gz",
+      "size": 2314750,
+      "sha256": "0370d79cda6fed5dfa8f9b2a0009459bd2766893825bb5b8b5114169d18da6c4",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "de"
+    },
+    {
+      "path": "mt/ende/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-de/retrain_hr_fix_names_SCgGhxUPQ2WAECHLRtzrMg/exported/vocab.ende.spm.gz",
+      "size": 413879,
+      "sha256": "3b2ddbfac73f994f151a8994447d6b3d41ab0d3435da56f79c233f34d03e45c2",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "de"
+    },
+    {
+      "path": "mt/deen/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/model.deen.intgemm.alphas.bin.gz",
+      "size": 22403755,
+      "sha256": "38b245bcfc23f6d61fd98a187436ea1320a38f41896df411b103df3e83f51681",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "de"
+    },
+    {
+      "path": "mt/deen/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/lex.50.50.deen.s2t.bin.gz",
+      "size": 2626658,
+      "sha256": "231e9caf62e0e867775d5f4c1f4cfae21e37c70d9bf2bd628fa468aeeb2ba869",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "de"
+    },
+    {
+      "path": "mt/deen/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/de-en/retrain_hr2_WZOW24i4QJmIib61LeHfwg/exported/vocab.deen.spm.gz",
+      "size": 413879,
+      "sha256": "88dcd7fdbf20dc60837ce837244d0d55b20f7079f2cbd2ba8e63530632028310",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "de"
+    },
+    {
+      "path": "tts/de",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-de_DE-thorsten-medium-int8.tar.bz2",
+      "size": 20949833,
+      "sha256": "07e240b7b9c1fc9211d5a69512f8cbe11b3286c2ed79c15c076ac6ed427fdf13",
+      "unpack": "tar.bz2",
+      "license": "CC0-1.0 (dataset)",
+      "pack": "de"
+    },
+    {
+      "path": "asr/pl-cs-sk.tzf",
+      "url": "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/pl-cs-sk.tzf.gz",
+      "size": 31813790,
+      "sha256": "571550b959e5214de3d8426db75cf108eda63bb532795200c32f0838fbb91849",
+      "unpack": "gz",
+      "license": "GPL-3.0-or-later",
+      "pack": "pl"
+    },
+    {
+      "path": "mt/enpl/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/model.enpl.intgemm.alphas.bin.gz",
+      "size": 22577447,
+      "sha256": "80b549e5f4d1d1db3f66f850c71683c9449a259e6eac2abe3b8f04f0781088ed",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "pl"
+    },
+    {
+      "path": "mt/enpl/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/lex.50.50.enpl.s2t.bin.gz",
+      "size": 1874327,
+      "sha256": "6e7cbf38d9298877d9631a33a7bd3608326ba169be9a0fe9c7b2ee0c6c7e6d59",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "pl"
+    },
+    {
+      "path": "mt/enpl/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-pl/retrain_hr_fix_names_YmTlfuUsSKCbUp75UXaUuw/exported/vocab.enpl.spm.gz",
+      "size": 413194,
+      "sha256": "13b8f1dc8bf7a29d052008d78aa4429b1311f8fd0fcb63c5490fe1714b00606c",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "pl"
+    },
+    {
+      "path": "mt/plen/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/pl-en/retrain_hr_HLLa6ZwsSomB0kyBr7Iz6w/exported/model.plen.intgemm.alphas.bin.gz",
+      "size": 22630393,
+      "sha256": "7f37aa5e065581c02fbd5fd4f3862a714944e223055edafe23095a68f3a49a76",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "pl"
+    },
+    {
+      "path": "mt/plen/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/pl-en/retrain_hr_HLLa6ZwsSomB0kyBr7Iz6w/exported/lex.50.50.plen.s2t.bin.gz",
+      "size": 2489764,
+      "sha256": "7ad8ce0f56b7537a82e7e522a48ea440395a909c547621934cf70daa1c543c36",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "pl"
+    },
+    {
+      "path": "mt/plen/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/pl-en/retrain_hr_HLLa6ZwsSomB0kyBr7Iz6w/exported/vocab.plen.spm.gz",
+      "size": 413194,
+      "sha256": "90f3d5a707eb8b221ab4139de6146e4741ab3196fbadf4562b03d727a0f8b822",
+      "unpack": "gz",
+      "license": "MPL-2.0",
+      "pack": "pl"
+    },
+    {
+      "path": "tts/pl",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pl_PL-gosia-medium-int8.tar.bz2",
+      "size": 21109262,
+      "sha256": "72acac4c4b031725c41a61b3af0314a3d30e1ec2cd83ee410ea5f9e6d2d9d4fb",
+      "unpack": "tar.bz2",
+      "license": "CC0-1.0 (dataset)",
+      "pack": "pl"
     }
   ]
 }

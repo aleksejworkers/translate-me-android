@@ -35,6 +35,7 @@ enum class Doubt {
 data class Turn(
     val id: Long,
     val from: Language,
+    val to: Language,
     val original: String,
     val translated: String,
     val back: String? = null,
@@ -42,6 +43,8 @@ data class Turn(
 )
 
 data class ConversationState(
+    /** The language of the other person. */
+    val peer: Language = Language.EN,
     val phase: Phase = Phase.IDLE,
     val speaker: Language? = null,
     val draft: String = "",
@@ -52,9 +55,12 @@ data class ConversationState(
 
 /** Engines are created on first use, so translating text does not load the recognizer. */
 interface EngineSet {
-    fun recognizer(): SpeechRecognizer
-    fun translator(from: Language): Translator
+    fun recognizer(language: Language): SpeechRecognizer
+    fun translator(from: Language, to: Language): Translator
     fun voice(language: Language): SpeechSynthesizer
+
+    /** Frees everything that a talk between Russian and [peer] does not need. */
+    fun keepOnly(peer: Language) = Unit
 }
 
 class MicrophoneException(message: String) : Exception(message)
@@ -72,8 +78,9 @@ class Conversation(
     /** The language is that of the voice. */
     private val play: suspend (Pcm, Language) -> Unit,
     private val log: (String, Throwable?) -> Unit,
+    peer: Language = Language.EN,
 ) {
-    private val mutable = MutableStateFlow(ConversationState())
+    private val mutable = MutableStateFlow(ConversationState(peer))
     val state: StateFlow<ConversationState> = mutable
 
     private var job: Job? = null
@@ -96,7 +103,7 @@ class Conversation(
 
     /** A ready phrase in both languages. */
     fun say(original: String, translated: String, from: Language) = start {
-        val turn = Turn(nextId++, from, original, translated)
+        val turn = Turn(nextId++, from, otherThan(from), original, translated)
         mutable.update { it.copy(turns = it.turns + turn) }
         speak(turn)
     }
@@ -109,16 +116,24 @@ class Conversation(
     fun translate(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
-        start { translateTurn(clean, languageOf(clean, state.value.turns.lastOrNull()?.from ?: Language.RU), spoken = false) }
+        start { translateTurn(clean, languageOf(clean, state.value.peer, state.value.turns.lastOrNull()?.from ?: Language.RU), spoken = false) }
     }
 
     fun repeat(turn: Turn) = start { speak(turn) }
 
     fun checkBack(turn: Turn) = start {
         mutable.update { it.copy(phase = Phase.TRANSLATING) }
-        val back = withContext(engineContext) { translated(turn.translated, turn.from.other).second }
+        val back = withContext(engineContext) { translated(turn.translated, turn.to, turn.from).second }
         mutable.update { s -> s.copy(turns = s.turns.map { if (it.id == turn.id) it.copy(back = back) else it }) }
     }
+
+    /** Engines are swapped only after the running turn has let go of them. */
+    fun setPeer(peer: Language) = start {
+        mutable.update { it.copy(peer = peer) }
+        withContext(engineContext) { engines.keepOnly(peer) }
+    }
+
+    private fun otherThan(language: Language) = if (language == Language.RU) state.value.peer else Language.RU
 
     fun setVoice(on: Boolean) {
         mutable.update { it.copy(voice = on) }
@@ -177,7 +192,7 @@ class Conversation(
         val audio = microphone(from).produceIn(this)
         try {
             withContext(engineContext) {
-                engines.recognizer().open(from).use { session ->
+                engines.recognizer(from).open(from).use { session ->
                     val listening = Listening(session)
                     for (pcm in audio) {
                         val over = listening.push(pcm)
@@ -194,23 +209,24 @@ class Conversation(
     }
 
     /** The text that was really translated and its translation. */
-    private fun translated(text: String, from: Language): Pair<String, String> {
+    private fun translated(text: String, from: Language, to: Language): Pair<String, String> {
         val source = digitsFirst(text, from)
-        return source to engines.translator(from).translateLines(source)
+        return source to engines.translator(from, to).translateLines(source)
     }
 
     private suspend fun translateTurn(text: String, from: Language, spoken: Boolean) {
         mutable.update { it.copy(phase = Phase.TRANSLATING, speaker = from, draft = text) }
+        val to = otherThan(from)
         val start = System.nanoTime()
-        val (source, translated) = withContext(engineContext) { translated(text, from) }
+        val (source, translated) = withContext(engineContext) { translated(text, from, to) }
         // Sizes only: what people say must not get into the log.
-        log("$from ${text.length} chars translated in ${(System.nanoTime() - start) / 1_000_000}ms", null)
+        log("$from-$to ${text.length} chars translated in ${(System.nanoTime() - start) / 1_000_000}ms", null)
         val doubt = when {
             lostNumber(source, translated) -> Doubt.NUMBER
             spoken && hasClockTime(source) -> Doubt.SPOKEN_TIME
             else -> null
         }
-        val turn = Turn(nextId++, from, text, if (from.other == Language.EN) amPm(translated) else translated, doubt = doubt)
+        val turn = Turn(nextId++, from, to, text, if (to == Language.EN) amPm(translated) else translated, doubt = doubt)
         mutable.update { it.copy(turns = it.turns + turn, draft = "") }
         if (state.value.voice) speak(turn)
     }
@@ -218,7 +234,7 @@ class Conversation(
     private suspend fun speak(turn: Turn) {
         mutable.update { it.copy(phase = Phase.SPEAKING, speaker = turn.from) }
         for (sentence in sentences(turn.translated)) {
-            play(withContext(engineContext) { engines.voice(turn.from.other).synthesize(sentence) }, turn.from.other)
+            play(withContext(engineContext) { engines.voice(turn.to).synthesize(sentence) }, turn.to)
         }
     }
 

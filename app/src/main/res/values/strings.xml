@@ -58,7 +58,7 @@
     <string name="translator_hint">Press a button and speak, or type text below. The language of typed text is recognized by its letters. Everything is translated on this phone and nothing is saved.</string>
     <string name="type_text">Text to translate</string>
     <string name="speak">Speak</string>
-    <string name="copy">Copy</string>
+    <string name="copy">Copy translation</string>
     <string name="edit">Edit</string>
     <string name="check_back">How it sounds</string>
     <string name="back_translation">Translated back: %1$s</string>
@@ -99,7 +99,7 @@
     <string name="tg_error_code">The code is wrong or expired.</string>
     <string name="tg_error_password">Wrong password.</string>
     <string name="tg_error_flood">Too many attempts. Telegram asks to wait: %1$s</string>
-    <string name="tg_contacts_intro">The other person answers in ordinary Telegram. They speak English, you speak Russian.</string>
+    <string name="tg_contacts_intro">The other person answers in ordinary Telegram. Their language: %1$s. You speak Russian.</string>
     <string name="tg_search">Search</string>
     <string name="tg_call">Call</string>
     <string name="tg_log_out">Log out</string>
@@ -118,4 +118,13 @@
     <string name="tg_say">Say</string>
     <string name="tg_hang_up">Hang up</string>
     <string name="tg_close">Close</string>
+    <string name="copied">Copied</string>
+    <string name="russian">Russian</string>
+    <string name="english">English</string>
+    <string name="german">German</string>
+    <string name="polish">Polish</string>
+    <string name="talk_de" translatable="false">Sprechen</string>
+    <string name="talk_pl" translatable="false">Mów</string>
+    <string name="sample_de" translatable="false">Guten Tag, ich möchte ein Zimmer für zwei Nächte buchen.</string>
+    <string name="sample_pl" translatable="false">Dzień dobry, chciałbym zarezerwować pokój na dwie noce.</string>
 </resources>

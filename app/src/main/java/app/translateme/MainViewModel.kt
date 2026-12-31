@@ -1,7 +1,9 @@
 package app.translateme
 
 import android.app.Application
+import android.content.Context
 import android.os.Build
+import android.os.Debug
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +16,7 @@ import app.translateme.call.toPcm16
 import app.translateme.engine.Bergamot
 import app.translateme.engine.Language
 import app.translateme.engine.PiperTts
+import app.translateme.engine.SpeechRecognizer
 import app.translateme.engine.SpeechSynthesizer
 import app.translateme.engine.TinyAsr
 import app.translateme.engine.TinyLid
@@ -26,6 +29,7 @@ import app.translateme.pipeline.ChainResult
 import app.translateme.pipeline.ChainTest
 import app.translateme.pipeline.Conversation
 import app.translateme.pipeline.EngineSet
+import app.translateme.pipeline.Pivot
 import app.translateme.telegram.TelegramCalls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -50,10 +54,13 @@ sealed interface UiError {
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     val log = AppLog(File(app.filesDir, "logs"))
-    private val models = ModelDownloader(
-        File(app.filesDir, "models"),
-        parseManifest(app.assets.open("models.json").bufferedReader().use { it.readText() }),
-    )
+    private val manifest = parseManifest(app.assets.open("models.json").bufferedReader().use { it.readText() })
+    private val settings = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    /** The language of the other person, for talks and calls alike. */
+    var peer by mutableStateOf(Language.peers.find { it.code == settings.getString("peer", null) } ?: Language.EN)
+        private set
+    private var models = modelsFor(peer)
 
     // Engines are not thread-safe, so they are created and used only on this thread.
     private val engineThread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -62,25 +69,50 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Call only on [engineThread]. */
     private val engines = object : EngineSet {
-        private val recognizer by lazy { timed("asr") { TinyAsr(models.file("asr/en-ru-uk.tzf"), models.file("asr/silero_vad.onnx"), THREADS) } }
-        private val translators = mutableMapOf<Language, Translator>()
+        private val recognizers = mutableMapOf<String, SpeechRecognizer>()
+        private val translators = mutableMapOf<String, Translator>()
         private val voices = mutableMapOf<Language, SpeechSynthesizer>()
 
-        override fun recognizer() = recognizer
-        override fun translator(from: Language) =
-            translators.getOrPut(from) { timed("mt $from") { Bergamot(models.file("mt/${from.code}${from.other.code}")) } }
+        override fun recognizer(language: Language) = recognizers.getOrPut(asrModel(language)) {
+            timed("asr ${asrModel(language)}") { TinyAsr(models.file("asr/${asrModel(language)}.tzf"), models.file("asr/silero_vad.onnx"), THREADS) }
+        }
+
+        override fun translator(from: Language, to: Language): Translator =
+            if (from == Language.EN || to == Language.EN) direct(from, to) else Pivot(direct(from, Language.EN), direct(Language.EN, to))
+
+        private fun direct(from: Language, to: Language) =
+            translators.getOrPut(from.code + to.code) { timed("mt $from-$to") { Bergamot(models.file("mt/${from.code}${to.code}")) } }
+
         override fun voice(language: Language) =
             voices.getOrPut(language) { timed("tts $language") { PiperTts(models.file("tts/${language.code}"), THREADS) } }
 
+        override fun keepOnly(peer: Language) {
+            val languages = setOf(Language.RU, peer)
+            val codes = (languages + Language.EN).map { it.code }
+            recognizers.closeOthers { model -> languages.any { asrModel(it) == model } }
+            translators.closeOthers { it.take(2) in codes && it.drop(2) in codes }
+            voices.closeOthers { it in languages }
+        }
+
+        private fun <K> MutableMap<K, out AutoCloseable>.closeOthers(keep: (K) -> Boolean) {
+            val unused = keys.filterNot(keep)
+            unused.forEach { remove(it)?.close() }
+        }
+
+        /** One file may hold several languages. */
+        private fun asrModel(language: Language) = when (language) {
+            Language.RU, Language.EN -> "en-ru-uk"
+            Language.DE -> "fr-de"
+            Language.PL -> "pl-cs-sk"
+        }
+
         private fun <T> timed(name: String, load: () -> T): T {
             val start = System.nanoTime()
-            return load().also { log.write("engines", "$name loaded in ${(System.nanoTime() - start) / 1_000_000}ms") }
+            return load().also { log.write("engines", "$name loaded in ${(System.nanoTime() - start) / 1_000_000}ms, native memory ${Debug.getNativeHeapAllocatedSize() / 1_000_000} MB") }
         }
     }
 
-    val conversation = Conversation(viewModelScope, engineThread, engines, { microphone() }, { pcm, _ -> speaker.play(pcm) }) { message, error ->
-        log.write("talk", message, error)
-    }
+    val conversation = Conversation(viewModelScope, engineThread, engines, { microphone() }, { pcm, _ -> speaker.play(pcm) }, { message, error -> log.write("talk", message, error) }, peer)
 
     private val lazyCalls = lazy {
         TelegramCalls(app, viewModelScope, engineThread, engines, speaker) { message, error -> log.write("telegram", message, error) }
@@ -90,8 +122,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** What is being typed; also filled by other apps through "Translate". */
     var input by mutableStateOf("")
 
-    var state by mutableStateOf<UiState>(if (models.isReady()) UiState.Ready() else UiState.NeedModels(models.totalBytes))
+    var state by mutableStateOf(currentState())
         private set
+
+    /** The engines are shared, so the language stays the same during a call, a check or a download. */
+    val canChoosePeer get() = state !is UiState.Downloading && (state as? UiState.Ready)?.running != true && !(lazyCalls.isInitialized() && telegram.busy)
+
+    fun choosePeer(language: Language) {
+        if (language == peer || !canChoosePeer) return
+        peer = language
+        settings.edit().putString("peer", language.code).apply()
+        models = modelsFor(language)
+        state = currentState()
+        conversation.setPeer(language)
+    }
+
+    private fun modelsFor(language: Language) =
+        ModelDownloader(File(getApplication<Application>().filesDir, "models"), manifest.filter { it.pack == null || it.pack == language.code })
+
+    private fun currentState(error: UiError? = null): UiState = if (models.isReady()) UiState.Ready() else UiState.NeedModels(models.missingBytes(), error)
 
     val callProbe = CallProbe(app, log)
 
@@ -101,7 +150,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun download() {
         if (state is UiState.Downloading) return
-        state = UiState.Downloading(0, models.totalBytes)
+        val installed = models.totalBytes - models.missingBytes()
+        val total = models.missingBytes()
+        state = UiState.Downloading(0, total)
         viewModelScope.launch {
             state = try {
                 withContext(Dispatchers.IO) {
@@ -110,7 +161,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         if (done - shown >= PROGRESS_STEP || done == models.totalBytes) {
                             shown = done
                             viewModelScope.launch {
-                                if (state is UiState.Downloading) state = UiState.Downloading(done, models.totalBytes)
+                                if (state is UiState.Downloading) state = UiState.Downloading(done - installed, total)
                             }
                         }
                     }
@@ -121,7 +172,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 log.write("models", "download failed", e)
-                UiState.NeedModels(models.totalBytes, describe(e))
+                UiState.NeedModels(models.missingBytes(), describe(e))
             }
         }
     }
@@ -131,7 +182,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         state = UiState.Ready(running = true)
         viewModelScope.launch {
             state = try {
-                val result = withContext(engineThread) { (chain ?: load().also { chain = it }).run(phrase, from) }
+                val result = withContext(engineThread) { (chain ?: load().also { chain = it }).run(phrase, from, if (from == Language.RU) peer else Language.RU) }
                 // Timings only: the phrase itself must not get into the log.
                 log.write("chain", "$from audio=${"%.1f".format(result.inputSeconds)}s lid=${result.detection} " + result.timings.joinToString(" ") { "${it.first}=${it.second}ms" })
                 speaker.play(result.speech)
@@ -164,10 +215,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun load() = ChainTest(
-        recognizer = engines.recognizer(),
+        engines = engines,
         detector = TinyLid(models.file("asr/tinylid.bin"), models.file("asr/silero_vad.onnx")),
-        translators = Language.entries.associateWith(engines::translator),
-        voices = Language.entries.associateWith(engines::voice),
     )
 
     private fun describe(e: Exception): UiError = when (e) {

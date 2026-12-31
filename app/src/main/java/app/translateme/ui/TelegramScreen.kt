@@ -54,13 +54,13 @@ import app.translateme.telegram.TelegramAccount
 import app.translateme.telegram.TelegramCalls
 
 @Composable
-fun TelegramScreen(telegram: TelegramCalls, modifier: Modifier = Modifier) {
+fun TelegramScreen(telegram: TelegramCalls, peer: Language, onPeer: (Language) -> Unit, modifier: Modifier = Modifier) {
     val active by telegram.active.collectAsStateWithLifecycle()
     val account by telegram.account.state.collectAsStateWithLifecycle()
     val call = active
     when {
         call != null -> CallScreen(call, telegram::hangUp, telegram::dismiss, modifier)
-        account.step == LoginStep.READY -> Contacts(account, telegram, modifier)
+        account.step == LoginStep.READY -> Contacts(account, telegram, peer, onPeer, modifier)
         else -> Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { Login(account, telegram.account) }
     }
 }
@@ -129,15 +129,16 @@ private fun LoginError(error: String) {
 }
 
 @Composable
-private fun Contacts(state: AccountState, telegram: TelegramCalls, modifier: Modifier) {
+private fun Contacts(state: AccountState, telegram: TelegramCalls, peer: Language, onPeer: (Language) -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var chosen by remember { mutableStateOf<Contact?>(null) }
-    val greeting = stringResource(R.string.tg_greeting) to GREETING_EN
+    val greeting = stringResource(R.string.tg_greeting) to greetingIn(peer)
     // The microphone is needed for the owner's own words; the call works without it as well, by typing.
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { chosen?.let { telegram.call(it, greeting) } }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { chosen?.let { telegram.call(it, greeting, peer) } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.tg_contacts_intro))
+        PeerPicker(peer, true, onPeer)
+        Text(stringResource(R.string.tg_contacts_intro, stringResource(peer.title())))
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.tg_search)) }, singleLine = true)
         LoginError(state.error)
         LazyColumn(Modifier.weight(1f)) {
@@ -146,7 +147,7 @@ private fun Contacts(state: AccountState, telegram: TelegramCalls, modifier: Mod
                     Text(contact.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Button({
                         chosen = contact
-                        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) telegram.call(contact, greeting)
+                        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) telegram.call(contact, greeting, peer)
                         else permission.launch(Manifest.permission.RECORD_AUDIO)
                     }) { Text(stringResource(R.string.tg_call)) }
                 }
@@ -212,6 +213,10 @@ private fun phaseText(call: CallState): String = when (call.phase) {
     }
 }
 
-/** Always English, whatever the language of the phone. */
-private const val GREETING_EN =
-    "Hello! I am speaking through an automatic translator. Please use short sentences and wait for the translation after each one."
+/** In the language of the other person, whatever the language of the phone. */
+private fun greetingIn(language: Language) = when (language) {
+    Language.RU -> "Здравствуйте! Я говорю через автоматический переводчик. Пожалуйста, говорите короткими фразами и ждите перевода после каждой."
+    Language.EN -> "Hello! I am speaking through an automatic translator. Please use short sentences and wait for the translation after each one."
+    Language.DE -> "Guten Tag! Ich spreche über einen automatischen Übersetzer. Bitte sprechen Sie in kurzen Sätzen und warten Sie nach jedem Satz auf die Übersetzung."
+    Language.PL -> "Dzień dobry! Rozmawiam przez automatycznego tłumacza. Proszę mówić krótkimi zdaniami i po każdym zdaniu poczekać na tłumaczenie."
+}
