@@ -8,7 +8,7 @@ The use case that started it: a Russian speaker has to call an English-speaking 
 
 It translates phrase by phrase: you speak, the app translates, the other side hears a synthesized voice. It is not simultaneous interpreting.
 
-> **Early stage.** The offline translator works on a real phone, and a first short Telegram call was translated both ways. The delay has not been measured in full, and long calls have not been tried. There is no public release yet.
+> **Early stage.** The offline translator works on a real phone, and a real 7-minute conversation over Telegram went well. The delay has not been measured in full. There is no public release yet.
 
 ## How it works
 
@@ -27,7 +27,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 
 **Works, confirmed on a phone** (moto g75 5G, Android 16)
 - Russian ↔ English translation of speech and typed text, with spoken output
-- Outgoing Telegram calls: a first real call of 48 seconds, Russian ↔ English, translated both ways. Not tried yet: longer calls, other phones
+- Outgoing Telegram calls: real conversations translated both ways, Russian ↔ English, the longest one 7 minutes. Not tried yet: other phones
 
 **Implemented, not yet confirmed on a phone or in real use**
 
