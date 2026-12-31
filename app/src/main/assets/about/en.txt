@@ -1,0 +1,22 @@
+Version {version}, build {build}. An early version: expect mistakes.
+
+# What it is
+A speech translator that runs on the phone itself, also without the internet. It helps you talk to a person whose language you do not know, face to face or in a Telegram call. Your language is Russian. The other person can speak English, German, Polish or Ukrainian.
+
+# How to use it
+Face to face: choose the other person's language, press the button, say a phrase and wait for the translation. Then the other person does the same.
+In a call: sign in to Telegram, choose a contact and call. The other person answers in ordinary Telegram and installs nothing. Speak in short phrases; the translation comes after a pause.
+You can also type or paste text and copy the translation.
+
+# Privacy
+Speech is recognized, translated and spoken on this phone. The internet is needed to download the models (from GitHub and the Mozilla storage) and to sign in to Telegram and call. The person you call hears the translation, not your voice. The sound of conversations is not saved, there are no ads and no analytics. The log holds no phrases, names or numbers and is sent only when you share it.
+
+# Do not rely on it alone
+Translation makes mistakes, also in times, numbers and names. With a doctor, a lawyer or in an emergency, ask for a human interpreter or have the important things repeated.
+
+# Licences
+Free software under GPL-3.0 or later, without any warranty. You may use, change and share it on the terms of this licence. The source code is on the release page of the app on GitHub.
+
+> Text of the GPL-3.0 licence
+> Libraries and voices
+> Call library NTgCalls

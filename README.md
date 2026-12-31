@@ -28,14 +28,16 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 **Works, confirmed on a phone** (moto g75 5G, Android 16)
 - Russian ↔ English translation of speech and typed text, with spoken output
 - Outgoing Telegram calls: real conversations translated both ways, Russian ↔ English, the longest one 7 minutes. Not tried yet: other phones
+- A call goes on while the app is in the background: phrases were translated with the app minimized
+- German, Polish and Ukrainian load and speak on the phone; how good the translation is has not been checked with native speakers
 
 **Implemented, not yet confirmed on a phone or in real use**
 
 | Feature | What has been checked so far |
 |---|---|
-| Calls that go on in the background or with the screen off, with Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
-| German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
-| Ukrainian, translated through English | Real models under QEMU; synthetic speech: 12% of words wrong in 13 phrases, numbers written as digits counted as wrong |
+| Calls that go on with the screen off; the Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
+| Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
+| Quality of Ukrainian, translated through English | Real models under QEMU; synthetic speech: 12% of words wrong in 13 phrases, numbers written as digits counted as wrong |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**

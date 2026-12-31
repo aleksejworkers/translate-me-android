@@ -11,7 +11,6 @@ val versions = Properties().apply { rootProject.file("scripts/versions.env").inp
 // Android refuses to go back to a lower version, so builds from GitHub and from elsewhere must count the same way.
 val commitMinutes = providers.exec { commandLine("git", "log", "-1", "--format=%ct") }
     .standardOutput.asText.get().trim().toLong().div(60).toInt()
-val commit = providers.exec { commandLine("git", "rev-parse", "HEAD") }.standardOutput.asText.get().trim()
 
 android {
     namespace = "app.translateme"
@@ -25,7 +24,6 @@ android {
         versionCode = commitMinutes
         versionName = "0.1.0"
         ndk { abiFilters += "arm64-v8a" }
-        buildConfigField("String", "COMMIT", "\"$commit\"")
     }
     buildTypes {
         release {

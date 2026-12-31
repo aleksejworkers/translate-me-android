@@ -138,16 +138,4 @@
     <string name="notice_talk">Speak</string>
     <string name="notice_done">Done</string>
     <string name="about">About</string>
-    <string name="about_version">Version %1$s, build %2$d. An early version: expect mistakes.</string>
-    <string name="about_privacy_title">What leaves the phone</string>
-    <string name="about_privacy">Speech is recognized, translated and spoken on this phone. The internet is needed twice: to download the models (from GitHub and the Mozilla storage), and for Telegram calls. The person you call hears the translation, not your voice. Nothing is recorded, there are no ads and no analytics. The log holds no phrases, names or numbers and is sent only when you share it.</string>
-    <string name="about_limits_title">Do not rely on it alone</string>
-    <string name="about_limits">Translation makes mistakes, also in times, numbers and names. With a doctor, a lawyer or in an emergency, ask for a human interpreter or have the important things repeated.</string>
-    <string name="about_licences_title">Licences</string>
-    <string name="about_licence">Free software under GPL-3.0 or later, without any warranty. You may use, change and share it on the terms of this licence.</string>
-    <string name="about_source">Source code of this version</string>
-    <string name="about_gpl">Text of GPL-3.0</string>
-    <string name="about_parts">Libraries inside the app</string>
-    <string name="about_calls">Call library NTgCalls</string>
-    <string name="about_models">Models and voices</string>
 </resources>

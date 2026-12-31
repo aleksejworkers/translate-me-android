@@ -125,16 +125,4 @@
     <string name="notice_talk">Говорить</string>
     <string name="notice_done">Готово</string>
     <string name="about">О программе</string>
-    <string name="about_version">Версия %1$s, сборка %2$d. Это ранняя версия, ошибки возможны.</string>
-    <string name="about_privacy_title">Что уходит с телефона</string>
-    <string name="about_privacy">Речь распознаётся, переводится и озвучивается на этом телефоне. Интернет нужен в двух случаях: скачать модели (с GitHub и из хранилища Mozilla) и звонить через Telegram. Собеседник слышит перевод, а не ваш голос. Ничего не записывается, рекламы и аналитики нет. В логе нет фраз, имён и номеров, и уходит он, только если вы сами им поделитесь.</string>
-    <string name="about_limits_title">Не полагайтесь только на него</string>
-    <string name="about_limits">Перевод ошибается, в том числе во времени, числах и именах. У врача, у юриста и в экстренном случае попросите живого переводчика или переспросите важное.</string>
-    <string name="about_licences_title">Лицензии</string>
-    <string name="about_licence">Свободная программа под лицензией GPL-3.0 или новее, без каких-либо гарантий. Её можно использовать, менять и передавать на условиях этой лицензии.</string>
-    <string name="about_source">Исходный код этой версии</string>
-    <string name="about_gpl">Текст GPL-3.0</string>
-    <string name="about_parts">Библиотеки внутри приложения</string>
-    <string name="about_calls">Библиотека звонков NTgCalls</string>
-    <string name="about_models">Модели и голоса</string>
 </resources>

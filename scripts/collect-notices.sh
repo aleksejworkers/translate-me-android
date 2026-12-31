@@ -76,6 +76,19 @@ cat >> "$tmp" <<'EOF'
 === AndroidX, Jetpack Compose, Kotlin, Kotlin Coroutines, Apache Commons, Guava ListenableFuture, JSpecify ===
 
 Apache License 2.0. Its full text is above, under sherpa-onnx.
+
+
+=== Voices and models (downloaded separately) ===
+
+Speech recognition: TinyASR models, GPL-3.0-or-later.
+Translation: Mozilla translation models, Mozilla Public License 2.0. Its text is above, under bergamot-translator.
+Voices, made with Piper:
+English: ljspeech, LJ Speech dataset, public domain.
+Russian: denis, dataset CC0, trained from the rdh voice, CC0.
+German: thorsten, dataset CC0, trained from the rdh voice, CC0.
+Polish: gosia, dataset CC0, trained from hifi_tts_92.
+Ukrainian: lada, LADA dataset, Apache License 2.0, trained from hifi_tts_92.
+hifi_tts_92 is the voice of Cori Samuel, reader 92 of the Hi-Fi Multi-Speaker English TTS Dataset by NVIDIA Corporation (openslr.org/109), Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0). The voices were changed: trained on other recordings and compressed.
 EOF
 sed 's/\r$//; s/\f//g' "$tmp" | sed '1,2d' > "$out/NOTICES.txt"
 wc -c "$out"/*
