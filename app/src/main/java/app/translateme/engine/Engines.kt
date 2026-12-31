@@ -1,10 +1,12 @@
 package app.translateme.engine
 
-enum class Language(val code: String) {
+/** [code] is ISO 639-1; [label] is what people see: "UK" would look like the United Kingdom. */
+enum class Language(val code: String, val label: String = code.uppercase()) {
     RU("ru"),
     EN("en"),
     DE("de"),
     PL("pl"),
+    UK("uk", "UA"),
     ;
 
     companion object {

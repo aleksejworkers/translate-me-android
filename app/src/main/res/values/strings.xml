@@ -123,6 +123,9 @@
     <string name="english">English</string>
     <string name="german">German</string>
     <string name="polish">Polish</string>
+    <string name="ukrainian">Ukrainian</string>
+    <string name="talk_uk" translatable="false">Говорити</string>
+    <string name="sample_uk" translatable="false">Добрий день, я хочу забронювати номер на дві ночі.</string>
     <string name="talk_de" translatable="false">Sprechen</string>
     <string name="talk_pl" translatable="false">Mów</string>
     <string name="sample_de" translatable="false">Guten Tag, ich möchte ein Zimmer für zwei Nächte buchen.</string>

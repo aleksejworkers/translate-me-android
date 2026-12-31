@@ -122,7 +122,7 @@ private fun TurnCard(turn: Turn, conversation: Conversation, onEdit: (String) ->
     val context = LocalContext.current
     Card(colors = CardDefaults.cardColors(containerColor = turn.from.container())) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("${turn.from.name} → ${turn.to.name}", style = MaterialTheme.typography.labelMedium)
+            Text("${turn.from.label} → ${turn.to.label}", style = MaterialTheme.typography.labelMedium)
             SelectionContainer { Text(turn.translated, style = MaterialTheme.typography.headlineSmall) }
             Text(turn.original, style = MaterialTheme.typography.bodyMedium)
             turn.doubt?.let {
@@ -179,6 +179,7 @@ internal fun TalkButton(language: Language, state: ConversationState, onClick: (
             Language.EN -> R.string.talk_en
             Language.DE -> R.string.talk_de
             Language.PL -> R.string.talk_pl
+            Language.UK -> R.string.talk_uk
         }
     }
     Button(
@@ -191,7 +192,7 @@ internal fun TalkButton(language: Language, state: ConversationState, onClick: (
         },
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(language.name, style = MaterialTheme.typography.labelMedium)
+            Text(language.label, style = MaterialTheme.typography.labelMedium)
             Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
         }
     }
@@ -231,6 +232,7 @@ internal fun Language.title() = when (this) {
     Language.EN -> R.string.english
     Language.DE -> R.string.german
     Language.PL -> R.string.polish
+    Language.UK -> R.string.ukrainian
 }
 
 private fun Context.openAppSettings() {

@@ -12,6 +12,7 @@ fun digitsFirst(text: String, language: Language): String =
         Language.EN -> EnglishNumbers.toDigits(text)
         Language.DE -> GermanNumbers.toDigits(text)
         Language.PL -> PolishNumbers.toDigits(text)
+        Language.UK -> UkrainianNumbers.toDigits(text)
     }
 
 private val clock = Regex("(?<![\\d:])([01]?\\d|2[0-3]):([0-5]\\d)(?![\\d:])")

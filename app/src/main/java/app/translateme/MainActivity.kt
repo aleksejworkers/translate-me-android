@@ -171,6 +171,7 @@ private fun TestScreen(state: UiState.Ready, peer: Language, onRun: (String, Lan
         Language.EN to stringResource(R.string.sample_en),
         Language.DE to stringResource(R.string.sample_de),
         Language.PL to stringResource(R.string.sample_pl),
+        Language.UK to stringResource(R.string.sample_uk),
     )
     var from by rememberSaveable(peer) { mutableStateOf(Language.RU) }
     var phrase by rememberSaveable(peer) { mutableStateOf(samples.getValue(Language.RU)) }
@@ -181,7 +182,7 @@ private fun TestScreen(state: UiState.Ready, peer: Language, onRun: (String, Lan
             FilterChip(
                 selected = from == language,
                 onClick = { from = language; phrase = samples.getValue(language) },
-                label = { Text("${language.name} → ${to.name}") },
+                label = { Text("${language.label} → ${to.label}") },
             )
         }
     }
@@ -202,7 +203,7 @@ private fun Result(result: ChainResult) {
     val detected = result.detection
     Text(
         if (detected == null) stringResource(R.string.no_speech)
-        else stringResource(R.string.detected, detected.language.name, detected.probability),
+        else stringResource(R.string.detected, detected.language.label, detected.probability),
         style = MaterialTheme.typography.bodyMedium,
     )
     Column {

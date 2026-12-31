@@ -116,6 +116,7 @@
     <string name="english">Английский</string>
     <string name="german">Немецкий</string>
     <string name="polish">Польский</string>
+    <string name="ukrainian">Украинский</string>
     <string name="notice_channel">Звонки</string>
     <string name="notice_title">Звонок с переводом</string>
     <string name="notice_waiting">Вызов…</string>

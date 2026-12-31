@@ -1,6 +1,6 @@
 # Translate-me
 
-**English** | [Русский](README.ru.md)
+**English** | [Русский](README.ru.md) | [Українська](README.uk.md)
 
 An Android app that helps two people without a common language talk to each other, face to face or in a Telegram call. Speech recognition, translation and the voice all run on the phone. No root, no cloud translation API, no paid SIP gateway.
 
@@ -21,7 +21,7 @@ microphone or call → tinyasr (speech to text) → Bergamot (translation) → P
 - **[Piper](https://github.com/k2-fsa/sherpa-onnx)** voices, run by sherpa-onnx.
 - **[TDLib](https://github.com/tdlib/td)** and **[NTgCalls](https://github.com/pytgcalls/ntgcalls)**: signing in to Telegram and the sound of the call.
 
-The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
+The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish and 61 MB for Ukrainian. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
 
 ## Status
 
@@ -35,6 +35,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 |---|---|
 | Calls that go on in the background or with the screen off, with Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
 | German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
+| Ukrainian, translated through English | Real models under QEMU; synthetic speech: 12% of words wrong in 13 phrases, numbers written as digits counted as wrong |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
@@ -46,7 +47,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 
 - On the phone above, translating a phrase from Russian to English took 57–175 ms and recognition about 0.5 s. A voice takes about 3 s to load the first time.
 - Of 26 everyday Russian phrases, 21 were translated well into English and 5 were not. For example, "перенести запись" (move the appointment) became "move the recording". The app can translate a phrase back, so you can see what the other person will understand.
-- Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense.
+- Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense. The Ukrainian "вільний запис" (also a free slot) became "a free record".
 - The recognizer often gets the hour wrong in times spoken as words ("quarter to five"). The app marks such phrases.
 - In the first call the engines were loading during the conversation, which added pauses of up to 3 s. They now load while the phone rings; this has not been tried in a real call yet.
 - For German or Polish four translation models are loaded at once: about 400 MB of memory, 510 MB at the peak, measured under QEMU.
@@ -115,14 +116,14 @@ On a GitHub runner the native part takes about 45 minutes the first time and is 
 
 1. Test Telegram calls with more people and phones, measure the delay and fix what comes up.
 2. Shorten the pause between a phrase and its translation in calls, and test long calls in the background.
-3. Have native speakers check German and Polish; add ready translations for common phrases the models get wrong.
+3. Have native speakers check German, Polish and Ukrainian; add ready translations for common phrases the models get wrong.
 4. Publish the first signed release (0.1.0 is prepared), and translate the main documents into English.
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) (in Russian).
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. Especially useful now: tests on other phones, native German and Polish speakers, and examples of bad translations. Please remove personal data from logs and examples.
+Ideas, bug reports and pull requests are welcome. Especially useful now: tests on other phones, native German, Polish and Ukrainian speakers, and examples of bad translations. Please remove personal data from logs and examples.
 
 Before sending a pull request, run `./gradlew testDebugUnitTest lintDebug`. Cloud APIs, analytics, closed SDKs and models with non-commercial or unknown licences are not accepted.
 

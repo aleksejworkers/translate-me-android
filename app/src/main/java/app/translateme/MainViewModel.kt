@@ -101,7 +101,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         /** One file may hold several languages. */
         private fun asrModel(language: Language) = when (language) {
-            Language.RU, Language.EN -> "en-ru-uk"
+            Language.RU, Language.EN, Language.UK -> "en-ru-uk"
             Language.DE -> "fr-de"
             Language.PL -> "pl-cs-sk"
         }
