@@ -77,17 +77,17 @@ jobs:
           echo "present=true" >> "$GITHUB_OUTPUT"
 
       - name: Test, lint and build
-        run: ./gradlew --console=plain testDebugUnitTest lintDebug assembleDebug
+        run: ./gradlew --console=plain testDebugUnitTest lintDebug assembleRelease
 
       - name: Check the signature
         if: steps.key.outputs.present == 'true'
-        run: scripts/check-signature.sh app/build/outputs/apk/debug/app-debug.apk
+        run: scripts/check-signature.sh app/build/outputs/apk/release/app-release.apk
 
       - uses: actions/upload-artifact@v7
         if: steps.key.outputs.present == 'true'
         with:
-          name: translate-me-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: translate-me
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7

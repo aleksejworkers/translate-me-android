@@ -30,7 +30,7 @@
 | Определение языка | `tinylid` из tinyasr. Пока только в разделе «Проверки»: в разговоре язык выбирает кнопка | 3,9 МБ |
 | Поиск начала и конца речи | Silero VAD | 1,9 МБ |
 | Перевод EN→RU и RU→EN | Mozilla, base-memory | 49,2 МБ |
-| Голос RU | Piper `denis` | 21,1 МБ |
+| Голос RU | Piper `denis`, обучен без `lessac` | 21,3 МБ |
 | Голос EN | Piper `ljspeech` | 21,1 МБ |
 
 Всего около 130 МБ, скачиваются один раз. Немецкий и польский — отдельно, примерно по 104 МБ, см. [MODELS.md](MODELS.md).
@@ -70,6 +70,8 @@
 | Java | JDK 21 в GitHub, код под Java 17 | |
 | Сборка C++ и Rust | Android NDK, CMake, Ninja, Cargo | NDK 28.2.13676358 |
 | Проверка каждого изменения | GitHub Actions | Ubuntu 24.04 |
+| Тексты лицензий в приложении | `scripts/collect-notices.sh`, запускать после смены библиотек | |
+| Подготовка голосов | `scripts/convert-voice.py`, Python с onnx и onnxruntime | |
 | Подпись APK | один общий ключ у владельца | [SIGNING.md](SIGNING.md) |
 
 ## Чего в проекте нет

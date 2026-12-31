@@ -103,8 +103,8 @@ sdkmanager "ndk;28.2.13676358"
 rustup target add aarch64-linux-android
 scripts/build-native.sh       # распознавание и перевод
 scripts/build-telegram.sh     # TDLib, только для вкладки «Звонок»
-./gradlew lintDebug assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
+./gradlew lintDebug assembleRelease
+adb install app/build/outputs/apk/release/app-release.apk
 ```
 
 На сервере GitHub нативная часть в первый раз собирается около 45 минут, дальше берётся из кэша. Телефон нужен 64-битный (ARM), с Android 9 или новее.
@@ -116,7 +116,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 1. Проверить звонки Telegram с разными людьми и телефонами, измерить задержку и исправить найденное.
 2. Сократить паузу между фразой и переводом в звонке, проверить долгие звонки в фоне.
 3. Проверить немецкий и польский с носителями языка; добавить готовые переводы частых фраз, на которых модели ошибаются.
-4. Выпустить подписанную версию со списком лицензий внутри приложения и перевести основные документы на английский.
+4. Опубликовать первый подписанный выпуск (0.1.0 подготовлен) и перевести основные документы на английский.
 
 Полный план — в [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -132,4 +132,4 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 
 ## Лицензия
 
-[GPL-3.0-or-later](LICENSE): этого требуют espeak-ng внутри озвучки и закреплённая версия tinyasr. Все компоненты перечислены в [docs/STACK.md](docs/STACK.md), модели и вопросы по лицензиям, которые нужно закрыть до выпуска, — в [docs/MODELS.md](docs/MODELS.md).
+[GPL-3.0-or-later](LICENSE): этого требуют espeak-ng внутри озвучки и закреплённая версия tinyasr. Все компоненты перечислены в [docs/STACK.md](docs/STACK.md), модели и их лицензии — в [docs/MODELS.md](docs/MODELS.md). Тексты лицензий есть в приложении, раздел «О программе».

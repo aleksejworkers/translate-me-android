@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import app.translateme.call.CallProbeScreen
 import app.translateme.engine.Language
 import app.translateme.pipeline.ChainResult
+import app.translateme.ui.AboutScreen
 import app.translateme.ui.PeerPicker
 import app.translateme.ui.TelegramScreen
 import app.translateme.ui.TranslatorScreen
@@ -49,6 +50,7 @@ private enum class Screen(val title: Int) {
     TRANSLATOR(R.string.translator),
     CALL(R.string.telegram_call),
     CHECKS(R.string.checks),
+    ABOUT(R.string.about), // opened from the title, has no chip
 }
 
 class MainActivity : ComponentActivity() {
@@ -67,9 +69,14 @@ class MainActivity : ComponentActivity() {
                     Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+                            TextButton({ screen = Screen.ABOUT }) { Text(stringResource(R.string.about)) }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Screen.entries.forEach { FilterChip(screen == it, { screen = it }, { Text(stringResource(it.title)) }) }
+                            (Screen.entries - Screen.ABOUT).forEach { FilterChip(screen == it, { screen = it }, { Text(stringResource(it.title)) }) }
+                        }
+                        if (screen == Screen.ABOUT) {
+                            AboutScreen(Modifier.weight(1f))
+                            return@Column
                         }
                         if (screen != Screen.CALL || model.state !is UiState.Ready) PeerPicker(model.peer, model.canChoosePeer, model::choosePeer)
                         val state = model.state

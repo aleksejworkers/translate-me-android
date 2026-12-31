@@ -75,9 +75,9 @@
     },
     {
       "path": "tts/ru",
-      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-denis-medium-int8.tar.bz2",
-      "size": 21058905,
-      "sha256": "d710e29eb7854c42461d16d65d3cef753cc559639ca75806edc75ba71f23af66",
+      "url": "https://github.com/aleksejworkers/translate-me-android/releases/download/voices-1/vits-piper-ru_RU-denis-medium-int8.tar.bz2",
+      "size": 21253685,
+      "sha256": "2742117d1c656e4ab90e4b75d807115f2a192327089d40099f19f1cd89b13703",
       "unpack": "tar.bz2",
       "license": "CC0-1.0 (dataset)"
     },
@@ -154,9 +154,9 @@
     },
     {
       "path": "tts/de",
-      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-de_DE-thorsten-medium-int8.tar.bz2",
-      "size": 20949833,
-      "sha256": "07e240b7b9c1fc9211d5a69512f8cbe11b3286c2ed79c15c076ac6ed427fdf13",
+      "url": "https://github.com/aleksejworkers/translate-me-android/releases/download/voices-1/vits-piper-de_DE-thorsten-medium-int8.tar.bz2",
+      "size": 21250427,
+      "sha256": "3d6a06c7d4ace72d1d21d9d0b655732e7373545968cf95f3a448a788cafb5f09",
       "unpack": "tar.bz2",
       "license": "CC0-1.0 (dataset)",
       "pack": "de"
@@ -226,9 +226,9 @@
     },
     {
       "path": "tts/pl",
-      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pl_PL-gosia-medium-int8.tar.bz2",
-      "size": 21109262,
-      "sha256": "72acac4c4b031725c41a61b3af0314a3d30e1ec2cd83ee410ea5f9e6d2d9d4fb",
+      "url": "https://github.com/aleksejworkers/translate-me-android/releases/download/voices-1/vits-piper-pl_PL-gosia-medium-int8.tar.bz2",
+      "size": 20891348,
+      "sha256": "9f31d8b8d784e85822a8175fe7ac1c1a26303856d528c3f1be1f734448c76b4a",
       "unpack": "tar.bz2",
       "license": "CC0-1.0 (dataset)",
       "pack": "pl"

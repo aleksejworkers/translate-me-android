@@ -18,6 +18,7 @@
 ## Нельзя
 - Добавлять облачные API, аналитику, Google ML Kit и любые закрытые SDK.
 - Обновлять sherpa-onnx до 2.x: там удалён espeak-ng, и голоса Piper без отдельного фонемизатора не работают.
+- Публиковать выпуск или файлы в нём без явного «да» владельца.
 - Добавлять модели с некоммерческой или неизвестной лицензией. Список — в [docs/MODELS.md](docs/MODELS.md).
 - Класть в git модели, `.so`, `.aar`, ключи подписи и токены.
 - Писать в лог приложения речь пользователя или её перевод.
@@ -29,7 +30,7 @@
 scripts/fetch-native.sh      # исходники движков и AAR
 scripts/build-native.sh      # .so для arm64, нужны ANDROID_HOME, NDK, Rust, ninja; несколько минут
 scripts/build-telegram.sh    # TDLib для звонков, нужен gperf; около 15 минут
-./gradlew testDebugUnitTest lintDebug assembleDebug
+./gradlew testDebugUnitTest lintDebug assembleRelease
 ```
 Версии закреплены в `scripts/versions.env`.
 

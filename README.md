@@ -103,8 +103,8 @@ sdkmanager "ndk;28.2.13676358"
 rustup target add aarch64-linux-android
 scripts/build-native.sh       # recognition and translation
 scripts/build-telegram.sh     # TDLib, only for the Call tab
-./gradlew lintDebug assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
+./gradlew lintDebug assembleRelease
+adb install app/build/outputs/apk/release/app-release.apk
 ```
 
 On a GitHub runner the native part takes about 45 minutes the first time and is cached afterwards. The phone must be 64-bit ARM with Android 9 or newer.
@@ -116,7 +116,7 @@ On a GitHub runner the native part takes about 45 minutes the first time and is 
 1. Test Telegram calls with more people and phones, measure the delay and fix what comes up.
 2. Shorten the pause between a phrase and its translation in calls, and test long calls in the background.
 3. Have native speakers check German and Polish; add ready translations for common phrases the models get wrong.
-4. Publish a signed release with licence notices inside the app, and translate the main documents into English.
+4. Publish the first signed release (0.1.0 is prepared), and translate the main documents into English.
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) (in Russian).
 
@@ -132,4 +132,4 @@ Created and maintained by [@aleksejworkers](https://github.com/aleksejworkers). 
 
 ## License
 
-[GPL-3.0-or-later](LICENSE). It is required by espeak-ng inside the voice engine and by the pinned version of tinyasr. All components are listed in [docs/STACK.md](docs/STACK.md), models and the licence questions still open before a release in [docs/MODELS.md](docs/MODELS.md).
+[GPL-3.0-or-later](LICENSE). It is required by espeak-ng inside the voice engine and by the pinned version of tinyasr. All components are listed in [docs/STACK.md](docs/STACK.md), models and their licences in [docs/MODELS.md](docs/MODELS.md). The app shows all licence texts under About.
