@@ -12,9 +12,9 @@
 | Перевод EN→RU | `en-ru` base-memory | 22,0 МБ + 1,8 МБ словари | [реестр Mozilla](https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json) | MPL-2.0* |
 | Перевод RU→EN | `ru-en` base-memory | 22,8 МБ + 2,6 МБ словари | там же | MPL-2.0* |
 | Голос RU | `vits-piper-ru_RU-denis-medium-int8` | 21,3 МБ | [наш выпуск voices-1](https://github.com/aleksejworkers/translate-me-android/releases/tag/voices-1) | датасет CC0, основа `rdh` CC0** |
-| Голос EN | `vits-piper-en_US-ljspeech-medium-int8` | 21,1 МБ | [sherpa-onnx tts-models](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) | общественное достояние, обучен с нуля |
+| Голос EN | `vits-piper-en_US-kristin-medium-int8` | 20,9 МБ | [sherpa-onnx tts-models](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) | общественное достояние (LibriVox), обучен с нуля |
 
-Итого 130,7 МБ.
+Итого 130,5 МБ.
 
 \* README [mozilla/translations](https://github.com/mozilla/translations) прямо называет это хранилище и пишет: «The model files are distributed under the MPL 2.0 license» (проверено 2026-12-31).
 \*\* Прежние версии `denis`, `thorsten` и `gosia` дообучены из голоса `lessac`, а его датасет разрешён только для исследований. Авторы Piper обучили их заново на свободных основах, см. [список](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md). Имена остались прежними: **верить только `MODEL_CARD` внутри архива**, в наборе sherpa-onnx на 2026-12-31 лежат старые версии.
@@ -47,17 +47,19 @@
 
 ## Украинский
 
-Распознавание уже есть в основном файле `en-ru-uk`, поэтому докачивается только 60,7 МБ.
+Распознавание уже есть в основном файле `en-ru-uk`, поэтому докачивается только 59,1 МБ.
 
 | Назначение | Файл | Загрузка | Лицензия |
 |---|---|---|---|
 | Перевод EN→UK | `en-uk` base-memory | 24,9 МБ | MPL-2.0* |
 | Перевод UK→EN | `uk-en` tiny, другой в реестре нет | 14,9 МБ | MPL-2.0* |
-| Голос | `uk_UA-lada-medium-int8` | 21,0 МБ | датасет Apache-2.0, основа Hi-Fi TTS CC BY 4.0 |
+| Голос | `uk_UA-ukrainian_tts-medium-tetiana-int8` вместе со словарём ударений | 19,3 МБ | датасет CC0, обучен с нуля; словарь CC BY-SA 4.0 |
 
-**Указание авторов:** датасет [LADA](https://github.com/egorsmkv/ukrainian-tts-datasets/tree/main/lada), Apache-2.0; основа голоса та же, что у польского: Cori Samuel, Hi-Fi TTS, CC BY 4.0. Голос изменён: сжат для телефона.
+**Голос** «Тетяна» читает буквы, а не звуки espeak-ng, и молча пропускает всё незнакомое. Поэтому `UkrainianReading.kt` пишет числа, время, знаки и латиницу украинскими словами.
 
-**Ударения.** Их ставит espeak-ng, и для украинского он часто ошибается: «во́да», «мо́локо», «хо́чу». Знак ударения в тексте он не учитывает. Голос `lada` учился на такой же разметке. Свободный словарь ударений: [ukrainian-word-stress](https://github.com/lang-uk/ukrainian-word-stress), MIT. Замена голоса: `uk_UA-ukrainian_tts` (CC0), он читает буквы без espeak.
+**Ударения** берутся из `stress.bin`: 494 тысячи словоформ, собран `scripts/build-stress.py`. Источники: английский Викисловарь через [kaikki.org](https://kaikki.org/dictionary/Ukrainian/) (дамп от 2026-10-01) и украинский Викисловарь через [accentuk-api](https://github.com/vacuum-in/accentuk-api), оба CC BY-SA 4.0. Слова с двумя значениями («за́мок» и «замо́к») остаются без знака.
+
+Словарь [ukrainian-word-stress](https://github.com/lang-uk/ukrainian-word-stress) не берём: код под MIT, но сами данные взяты с сайта ULIF, где стоит «© ULIF» и нет разрешения. Прежний голос `lada` заменён: ударения ему ставил espeak-ng и ошибался («во́да», «мо́локо»), а время читал неверно.
 
 Модель `uk-en` маленькая и ошибается чаще других: «вільний запис» (свободное время для записи) стало «бесплатный рекорд».
 
@@ -77,7 +79,7 @@
 
 - Причина не в голосах: под GPL-3.0 распространяются espeak-ng внутри озвучки и закреплённая версия tinyasr.
 - Кто получает APK, должен иметь доступ к исходному коду этой же версии.
-- У выбранных голосов датасеты CC0 и общественное достояние, у польского и украинского основа CC BY 4.0, у украинского датасет Apache-2.0: код открывать они не требуют.
+- У выбранных голосов датасеты CC0 и общественное достояние, у польского основа CC BY 4.0, у украинского словарь CC BY-SA 4.0: код открывать они не требуют.
 - Голоса с лицензией NC (некоммерческие) открытый код не «исправляет», поэтому мы их не берём.
 
 Вопросы к лицензиям, открытые до первого выпуска, закрыты 2026-12-31: файлы перевода (*) и голоса (**).

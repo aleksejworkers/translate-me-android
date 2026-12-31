@@ -83,9 +83,9 @@
     },
     {
       "path": "tts/en",
-      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-ljspeech-medium-int8.tar.bz2",
-      "size": 21090429,
-      "sha256": "24dc3bd77dd48c291e52c297878d3437c9492f245d823d7f6a06c4bbb67f4b6b",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-kristin-medium-int8.tar.bz2",
+      "size": 20882061,
+      "sha256": "16289d7ee8e6b2311a0a0af6531a55f498f82499644a1bb6fddb991fe6fa950c",
       "unpack": "tar.bz2",
       "license": "Public domain (dataset)"
     },
@@ -289,11 +289,11 @@
     },
     {
       "path": "tts/uk",
-      "url": "https://github.com/aleksejworkers/translate-me-android/releases/download/voices-1/vits-piper-uk_UA-lada-medium-int8.tar.bz2",
-      "size": 20982770,
-      "sha256": "71659be03eb1ef051ba0b6f31085b5dc82a712e40779dfb011e7ddb3021e5e3a",
+      "url": "https://github.com/aleksejworkers/translate-me-android/releases/download/voices-1/vits-piper-uk_UA-ukrainian_tts-medium-tetiana-int8.tar.bz2",
+      "size": 19306173,
+      "sha256": "490f402a8bf7cdf0c4457f146fa58d1e07da434bc46ce02b84f03007e5538df6",
       "unpack": "tar.bz2",
-      "license": "Apache-2.0 (dataset), CC-BY-4.0 (base voice)",
+      "license": "CC0-1.0 (dataset), CC-BY-SA-4.0 (stress dictionary)",
       "pack": "uk"
     }
   ]

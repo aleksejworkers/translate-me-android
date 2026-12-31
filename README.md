@@ -21,7 +21,7 @@ microphone or call → tinyasr (speech to text) → Bergamot (translation) → P
 - **[Piper](https://github.com/k2-fsa/sherpa-onnx)** voices, run by sherpa-onnx.
 - **[TDLib](https://github.com/tdlib/td)** and **[NTgCalls](https://github.com/pytgcalls/ntgcalls)**: signing in to Telegram and the sound of the call.
 
-The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish and 61 MB for Ukrainian. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
+The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish and 59 MB for Ukrainian. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
 
 ## Status
 
