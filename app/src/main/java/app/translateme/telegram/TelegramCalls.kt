@@ -15,6 +15,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
@@ -25,7 +27,7 @@ class ActiveCall(val call: TelegramCall, val conversation: Conversation)
 
 /** Signing in, contacts and one call at a time. Created only when the user opens the screen. */
 class TelegramCalls(
-    context: Context,
+    private val context: Context,
     private val ui: CoroutineScope,
     private val engineContext: CoroutineContext,
     private val engines: EngineSet,
@@ -63,6 +65,16 @@ class TelegramCalls(
                 peer,
             )
             mutable.value = ActiveCall(call, conversation)
+            ui.launch {
+                val notices = combine(call.state, conversation.state) { state, talk -> noticeOf(state.phase, talk) }.distinctUntilChanged()
+                val controls = CallControls(notices, { if (call.state.value.phase == CallPhase.TALKING) conversation.ownerButton() }, ::hangUp, log)
+                try {
+                    CallService.start(context, controls)
+                    call.state.first { it.phase == CallPhase.ENDED }
+                } finally {
+                    CallService.stop(context, controls)
+                }
+            }
             // While the phone rings there is time to load the engines; doing it during the talk made the pauses long.
             val warmUp = ui.launch { conversation.warmUp() }
             ui.launch {

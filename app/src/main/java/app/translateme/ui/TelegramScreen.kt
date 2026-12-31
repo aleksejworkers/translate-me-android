@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.translateme.R
 import app.translateme.engine.Language
-import app.translateme.pipeline.Phase
 import app.translateme.telegram.AccountState
 import app.translateme.telegram.ActiveCall
 import app.translateme.telegram.CallEnd
@@ -128,14 +128,20 @@ private fun LoginError(error: String) {
     Text(text, color = MaterialTheme.colorScheme.error)
 }
 
+private val callPermissions = listOfNotNull(
+    Manifest.permission.RECORD_AUDIO,
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.POST_NOTIFICATIONS else null,
+)
+
 @Composable
 private fun Contacts(state: AccountState, telegram: TelegramCalls, peer: Language, onPeer: (Language) -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var chosen by remember { mutableStateOf<Contact?>(null) }
     val greeting = stringResource(R.string.tg_greeting) to greetingIn(peer)
-    // The microphone is needed for the owner's own words; the call works without it as well, by typing.
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { chosen?.let { telegram.call(it, greeting, peer) } }
+    // The microphone is needed for the owner's own words, the notification for the buttons in the background.
+    // The call works without both as well.
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { chosen?.let { telegram.call(it, greeting, peer) } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PeerPicker(peer, true, onPeer)
         Text(stringResource(R.string.tg_contacts_intro, stringResource(peer.title())))
@@ -147,8 +153,8 @@ private fun Contacts(state: AccountState, telegram: TelegramCalls, peer: Languag
                     Text(contact.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Button({
                         chosen = contact
-                        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) telegram.call(contact, greeting, peer)
-                        else permission.launch(Manifest.permission.RECORD_AUDIO)
+                        val missing = callPermissions.filter { context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+                        if (missing.isEmpty()) telegram.call(contact, greeting, peer) else permission.launch(missing.toTypedArray())
                     }) { Text(stringResource(R.string.tg_call)) }
                 }
             }
@@ -165,7 +171,7 @@ private fun CallScreen(active: ActiveCall, onHangUp: () -> Unit, onClose: () -> 
     val view = LocalView.current
     var input by remember { mutableStateOf("") }
     val talking = call.phase == CallPhase.TALKING
-    // In the background Android would silence the microphone.
+    // The subtitles are needed all the time; the power button still turns the screen off, see CallService.
     DisposableEffect(call.phase) {
         view.keepScreenOn = call.phase != CallPhase.ENDED
         onDispose { view.keepScreenOn = false }
@@ -183,7 +189,7 @@ private fun CallScreen(active: ActiveCall, onHangUp: () -> Unit, onClose: () -> 
             }
             TalkButton(
                 Language.RU, state,
-                { if (state.phase == Phase.LISTENING && state.speaker == Language.RU) conversation.stopListening() else conversation.listen(Language.RU) },
+                conversation::ownerButton,
                 Modifier.fillMaxWidth(),
             )
         }

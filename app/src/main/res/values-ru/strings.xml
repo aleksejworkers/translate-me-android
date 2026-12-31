@@ -100,7 +100,7 @@
     <string name="tg_dialing">Набираем…</string>
     <string name="tg_ringing">Идут гудки…</string>
     <string name="tg_connecting">Соединяем…</string>
-    <string name="tg_talking">Разговор идёт. Не сворачивайте приложение.</string>
+    <string name="tg_talking">Идёт разговор. Приложение можно свернуть, звонок продолжится.</string>
     <string name="tg_finished">Звонок завершён</string>
     <string name="tg_declined">Собеседник отклонил звонок</string>
     <string name="tg_missed">Собеседник не ответил</string>
@@ -116,4 +116,11 @@
     <string name="english">Английский</string>
     <string name="german">Немецкий</string>
     <string name="polish">Польский</string>
+    <string name="notice_channel">Звонки</string>
+    <string name="notice_title">Звонок с переводом</string>
+    <string name="notice_waiting">Вызов…</string>
+    <string name="notice_hearing">Слушаю собеседника</string>
+    <string name="notice_your_turn">Говорите</string>
+    <string name="notice_talk">Говорить</string>
+    <string name="notice_done">Готово</string>
 </resources>

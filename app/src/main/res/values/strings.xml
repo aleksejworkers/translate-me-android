@@ -107,7 +107,7 @@
     <string name="tg_dialing">Dialing…</string>
     <string name="tg_ringing">Ringing…</string>
     <string name="tg_connecting">Connecting…</string>
-    <string name="tg_talking">You are talking. Do not leave the app.</string>
+    <string name="tg_talking">You are talking. The call goes on when you leave the app.</string>
     <string name="tg_finished">Call ended</string>
     <string name="tg_declined">The call was declined</string>
     <string name="tg_missed">No answer</string>
@@ -127,4 +127,11 @@
     <string name="talk_pl" translatable="false">Mów</string>
     <string name="sample_de" translatable="false">Guten Tag, ich möchte ein Zimmer für zwei Nächte buchen.</string>
     <string name="sample_pl" translatable="false">Dzień dobry, chciałbym zarezerwować pokój na dwie noce.</string>
+    <string name="notice_channel">Calls</string>
+    <string name="notice_title">Call with translation</string>
+    <string name="notice_waiting">Calling…</string>
+    <string name="notice_hearing">Listening to the other person</string>
+    <string name="notice_your_turn">Speak now</string>
+    <string name="notice_talk">Speak</string>
+    <string name="notice_done">Done</string>
 </resources>

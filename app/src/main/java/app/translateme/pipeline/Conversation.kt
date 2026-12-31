@@ -108,6 +108,9 @@ class Conversation(
         speak(turn)
     }
 
+    /** One button on a call: the first press starts the owner's turn, the second one ends it. */
+    fun ownerButton() = state.value.let { if (it.phase == Phase.LISTENING && it.speaker == Language.RU) stopListening() else listen(Language.RU) }
+
     /** Ends the turn now; what was said is still translated. */
     fun stopListening() {
         stopRequested = true

@@ -33,13 +33,14 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 
 | Feature | What has been checked so far |
 |---|---|
+| Calls that go on in the background or with the screen off, with Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
 | German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
 - Ordinary cellular calls through [Shizuku](https://github.com/RikkaApps/Shizuku-API) (ADB shell rights, no root). There is only a probe that measures whether the phone allows it. It has never been run in a real call.
 
-**Not there yet:** incoming calls, calls in the background, automatic language detection in a conversation, conversation history, iOS.
+**Not there yet:** incoming calls, automatic language detection in a conversation, conversation history, iOS.
 
 ### Measurements and known problems
 
@@ -113,7 +114,7 @@ On a GitHub runner the native part takes about 45 minutes the first time and is 
 ## Roadmap
 
 1. Test Telegram calls with more people and phones, measure the delay and fix what comes up.
-2. Shorten the pause between a phrase and its translation in calls, and keep calls alive in the background.
+2. Shorten the pause between a phrase and its translation in calls, and test long calls in the background.
 3. Have native speakers check German and Polish; add ready translations for common phrases the models get wrong.
 4. Publish a signed release with licence notices inside the app, and translate the main documents into English.
 

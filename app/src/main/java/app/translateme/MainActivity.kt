@@ -62,7 +62,8 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
                 Surface(Modifier.fillMaxSize()) {
                     var screen by rememberSaveable { mutableStateOf(Screen.TRANSLATOR) }
-                    BackHandler(screen != Screen.TRANSLATOR) { screen = Screen.TRANSLATOR }
+                    // Older Android versions would close the app and with it a running call.
+                    BackHandler { if (screen != Screen.TRANSLATOR) screen = Screen.TRANSLATOR else moveTaskToBack(true) }
                     Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
@@ -99,10 +100,17 @@ class MainActivity : ComponentActivity() {
         takeText(intent)
     }
 
+    override fun onStart() {
+        super.onStart()
+        model.log.write("app", "on the screen")
+    }
+
     override fun onStop() {
         super.onStop()
-        // Android silences the microphone in the background anyway; a rotation must not break a phrase.
-        if (!isChangingConfigurations) model.conversation.cancel()
+        if (isChangingConfigurations) return // a rotation must not break a phrase
+        model.log.write("app", "in the background")
+        // Only calls go on: here Android would silence the microphone.
+        model.conversation.cancel()
     }
 
     /** Text sent from another app is only put into the field: the user decides whether to translate it. */

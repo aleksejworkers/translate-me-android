@@ -19,6 +19,9 @@ import app.translateme.pipeline.clearQuestion
 import app.translateme.pipeline.languageOf
 import app.translateme.pipeline.sentences
 import app.translateme.pipeline.translateLines
+import app.translateme.telegram.CallNotice
+import app.translateme.telegram.CallPhase
+import app.translateme.telegram.noticeOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -262,6 +265,30 @@ class ConversationTest {
             "Сколько времени осталось?" to "Сколько времени осталось?",
         ).forEach { (said, clear) -> assertEquals(clear, clearQuestion(said, Language.RU)) }
         assertEquals("How long?", clearQuestion("How long?", Language.EN))
+    }
+
+    @Test fun `one button starts and ends the owner's turn and the notification follows`() = runTest {
+        script = mapOf(1 to listOf(AsrEvent.Partial("Добрый день")))
+        val talk = conversation()
+        fun notice() = noticeOf(CallPhase.TALKING, talk.state.value)
+        talk.listenWhenIdle = Language.EN
+        talk.say("Здравствуйте", "Good day", Language.RU)
+        advanceTimeBy(500)
+        assertEquals(CallNotice.SPEAKING, notice())
+        advanceTimeBy(1_000)
+        assertEquals(CallNotice.HEARING, notice())
+
+        talk.ownerButton()
+        advanceTimeBy(500)
+        assertEquals(CallNotice.YOUR_TURN, notice())
+        talk.ownerButton()
+        advanceTimeBy(200)
+        assertEquals("RU[Добрый день]", talk.state.value.turns.last().translated)
+        assertEquals(CallNotice.SPEAKING, notice())
+        assertEquals(CallNotice.WAITING, noticeOf(CallPhase.RINGING, talk.state.value))
+        assertEquals(null, noticeOf(CallPhase.ENDED, talk.state.value))
+        talk.listenWhenIdle = null
+        talk.cancel()
     }
 
     @Test fun `text helpers`() {
