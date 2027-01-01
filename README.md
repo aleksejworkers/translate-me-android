@@ -37,7 +37,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 |---|---|
 | Calls that go on with the screen off; the Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
 | Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
-| The new direct Ukrainian model: speed, memory, quality | The same engine on a computer, 83 phrases compared by eye with the translation through English; a few phrases under QEMU |
+| Amounts of money spoken as words, not as "U-A-H" | Unit tests |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**

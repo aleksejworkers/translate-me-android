@@ -258,7 +258,7 @@ class Conversation(
 
     private suspend fun speak(turn: Turn, onReady: () -> Unit = {}) {
         mutable.update { it.copy(phase = Phase.SPEAKING, speaker = turn.from) }
-        sentences(turn.translated).forEachIndexed { index, sentence ->
+        sentences(moneyInWords(turn.translated, turn.to)).forEachIndexed { index, sentence ->
             val pcm = withContext(engineContext) { engines.voice(turn.to).synthesize(sentence) }
             if (index == 0) onReady()
             play(pcm, turn.to)
