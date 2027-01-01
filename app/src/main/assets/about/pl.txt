@@ -1,0 +1,22 @@
+Wersja {version}, kompilacja {build}. To wczesna wersja, możliwe są błędy.
+
+# Co to jest
+Tłumacz mowy, który działa na samym telefonie, także bez internetu. Pomaga porozmawiać z osobą, której języka nie znasz: na żywo albo w rozmowie przez Telegram. Zna angielski, niemiecki, polski, rosyjski i ukraiński, w dowolnej parze.
+
+# Jak używać
+Na żywo: wybierz swój język i język rozmówcy, naciśnij przycisk, powiedz zdanie i poczekaj na tłumaczenie. Potem rozmówca robi to samo.
+W rozmowie: zaloguj się do Telegrama, wybierz kontakt i zadzwoń. Rozmówca odbiera w zwykłym Telegramie i niczego nie instaluje. Mów krótkimi zdaniami, tłumaczenie pojawia się po przerwie.
+Tekst można też wpisać lub wkleić, a tłumaczenie skopiować.
+
+# Prywatność
+Mowa jest rozpoznawana, tłumaczona i odczytywana na tym telefonie. Internet jest potrzebny, aby pobrać modele (z GitHuba i z magazynu Mozilli) oraz aby zalogować się do Telegrama i dzwonić. Rozmówca słyszy tłumaczenie, a nie twój głos. Dźwięk rozmów nie jest zapisywany, nie ma reklam ani analityki. Dziennik nie zawiera zdań, imion ani numerów i jest wysyłany tylko wtedy, gdy sam go udostępnisz.
+
+# Nie polegaj wyłącznie na nim
+Tłumaczenie zawiera błędy, także w godzinach, liczbach i imionach. U lekarza, u prawnika i w nagłym wypadku poproś o pomoc tłumacza lub o powtórzenie ważnych informacji.
+
+# Licencje
+Wolne oprogramowanie na licencji GPL-3.0 lub nowszej, bez żadnej gwarancji. Można go używać, zmieniać je i przekazywać na warunkach tej licencji. Kod źródłowy znajduje się na stronie wydania aplikacji w GitHubie.
+
+> Tekst licencji GPL-3.0
+> Biblioteki i głosy
+> Biblioteka połączeń NTgCalls

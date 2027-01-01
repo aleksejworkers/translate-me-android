@@ -41,7 +41,7 @@ import app.translateme.call.CallProbeScreen
 import app.translateme.engine.Language
 import app.translateme.pipeline.ChainResult
 import app.translateme.ui.AboutScreen
-import app.translateme.ui.PeerPicker
+import app.translateme.ui.LanguagePicker
 import app.translateme.ui.TelegramScreen
 import app.translateme.ui.TranslatorScreen
 import app.translateme.ui.VoiceSwitch
@@ -78,10 +78,10 @@ class MainActivity : ComponentActivity() {
                             AboutScreen(Modifier.weight(1f))
                             return@Column
                         }
-                        if (screen != Screen.CALL || model.state !is UiState.Ready) PeerPicker(model.peer, model.canChoosePeer, model::choosePeer)
+                        if (screen != Screen.CALL || model.state !is UiState.Ready) LanguagePicker(model.languages, model.canChooseLanguages, model::chooseLanguages)
                         val state = model.state
                         if (state is UiState.Ready && screen == Screen.CALL) {
-                            TelegramScreen(model.telegram, model.peer, model::choosePeer, Modifier.weight(1f))
+                            TelegramScreen(model.telegram, model.languages, model::chooseLanguages, Modifier.weight(1f))
                         } else if (state is UiState.Ready && screen == Screen.TRANSLATOR) {
                             VoiceSwitch(model.conversation)
                             TranslatorScreen(model.conversation, model.input, { model.input = it }, Modifier.weight(1f))
@@ -90,7 +90,7 @@ class MainActivity : ComponentActivity() {
                                 when (state) {
                                     is UiState.NeedModels -> NeedModels(state, model::download)
                                     is UiState.Downloading -> Downloading(state)
-                                    is UiState.Ready -> TestScreen(state, model.peer, model::run)
+                                    is UiState.Ready -> TestScreen(state, model.languages, model::run)
                                 }
                                 if (screen == Screen.CHECKS) CallProbeScreen(model.callProbe, model::checkCall)
                                 TextButton(onClick = ::shareLog) { Text(stringResource(R.string.share_log)) }
@@ -165,7 +165,7 @@ private fun Downloading(state: UiState.Downloading) {
 }
 
 @Composable
-private fun TestScreen(state: UiState.Ready, peer: Language, onRun: (String, Language) -> Unit) {
+private fun TestScreen(state: UiState.Ready, languages: Pair<Language, Language>, onRun: (String, Language) -> Unit) {
     val samples = mapOf(
         Language.RU to stringResource(R.string.sample_ru),
         Language.EN to stringResource(R.string.sample_en),
@@ -173,12 +173,13 @@ private fun TestScreen(state: UiState.Ready, peer: Language, onRun: (String, Lan
         Language.PL to stringResource(R.string.sample_pl),
         Language.UK to stringResource(R.string.sample_uk),
     )
-    var from by rememberSaveable(peer) { mutableStateOf(Language.RU) }
-    var phrase by rememberSaveable(peer) { mutableStateOf(samples.getValue(Language.RU)) }
+    val (me, peer) = languages
+    var from by rememberSaveable(languages) { mutableStateOf(me) }
+    var phrase by rememberSaveable(languages) { mutableStateOf(samples.getValue(me)) }
 
     Text(stringResource(R.string.test_hint))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Language.RU to peer, peer to Language.RU).forEach { (language, to) ->
+        listOf(me to peer, peer to me).forEach { (language, to) ->
             FilterChip(
                 selected = from == language,
                 onClick = { from = language; phrase = samples.getValue(language) },

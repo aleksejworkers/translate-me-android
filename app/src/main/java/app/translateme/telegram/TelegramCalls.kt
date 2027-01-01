@@ -9,6 +9,7 @@ import app.translateme.engine.Language
 import app.translateme.log.memoryUse
 import app.translateme.pipeline.Conversation
 import app.translateme.pipeline.EngineSet
+import app.translateme.pipeline.greetingIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -51,8 +52,8 @@ class TelegramCalls(
 
     val busy get() = mutable.value?.call?.state?.value?.phase.let { it != null && it != CallPhase.ENDED }
 
-    /** [greeting] is shown to the owner in Russian and spoken to the other person in the language of [peer]. */
-    fun call(contact: Contact, greeting: Pair<String, String>, peer: Language) {
+    /** The owner speaks [me], the other person speaks [peer]. */
+    fun call(contact: Contact, me: Language, peer: Language) {
         scope.launch {
             if (busy) return@launch
             val media = NtgMedia(log)
@@ -62,6 +63,7 @@ class TelegramCalls(
                 microphone = { from -> if (from == peer) media.incoming else microphone() },
                 play = { pcm, voice -> if (voice == peer) media.say(pcm) else speaker.play(pcm) },
                 log,
+                me,
                 peer,
             )
             mutable.value = ActiveCall(call, conversation)
@@ -81,7 +83,7 @@ class TelegramCalls(
                 val answered = call.state.first { it.phase == CallPhase.TALKING || it.phase == CallPhase.ENDED }
                 if (answered.phase == CallPhase.ENDED) return@launch warmUp.cancel()
                 conversation.listenWhenIdle = peer
-                conversation.say(greeting.first, greeting.second, Language.RU)
+                conversation.say(greetingIn(me), greetingIn(peer), me)
                 call.state.first { it.phase == CallPhase.ENDED }
                 conversation.listenWhenIdle = null
                 warmUp.cancel()

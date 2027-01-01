@@ -22,7 +22,7 @@ android {
         minSdk = versions.getProperty("MIN_SDK").toInt()
         targetSdk = 36
         versionCode = commitMinutes
-        versionName = "0.1.0"
+        versionName = "0.2.0"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes {
@@ -33,6 +33,8 @@ android {
             isMinifyEnabled = false
         }
     }
+    // Since Android 13 the language of the menu can be chosen in the system settings of the app.
+    androidResources { generateLocaleConfig = true }
     // An encrypted block for Google Play, of no use to anybody else.
     dependenciesInfo { includeInApk = false; includeInBundle = false }
     buildFeatures {

@@ -11,8 +11,6 @@ data class ModelFile(
     val size: Long,
     val sha256: String,
     val unpack: Unpack,
-    /** Null for the files that everybody needs, otherwise the language they add. */
-    val pack: String? = null,
 )
 
 /** The list is built into the APK, so nobody can swap a model on the server unnoticed. */
@@ -30,7 +28,6 @@ fun parseManifest(json: String): List<ModelFile> {
                 "tar.bz2" -> Unpack.TAR_BZ2
                 else -> error("unknown unpack: $u")
             },
-            pack = f.optString("pack").ifEmpty { null },
         )
     }
 }

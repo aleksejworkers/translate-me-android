@@ -3,30 +3,35 @@ package app.translateme.pipeline
 import app.translateme.engine.Language
 import app.translateme.engine.Translator
 
-/** Typed text does not need a direction switch: Russian and [peer] differ in letters, or at least in common words. */
-fun languageOf(text: String, peer: Language, fallback: Language): Language {
+/** Typed text does not need a direction switch: the two languages differ in letters, or at least in common words. */
+fun languageOf(text: String, me: Language, peer: Language, fallback: Language): Language {
     val cyrillic = text.count { it in '\u0400'..'\u04FF' }
     val latin = text.count { it.isLetter() && it < '\u0250' }
-    return when {
-        cyrillic == latin -> fallback
-        cyrillic > latin -> if (peer == Language.UK && looksUkrainian(text)) Language.UK else Language.RU
-        else -> peer
+    if (cyrillic == latin) return fallback
+    val possible = listOf(me, peer).filter { (it in CYRILLIC) == (cyrillic > latin) }
+    return when (possible.size) {
+        0 -> fallback
+        1 -> possible.single()
+        // The owner types more often, so their language wins when nothing speaks for either.
+        else -> if (signsOf(peer, text) > signsOf(me, text)) peer else me
     }
 }
 
-private val ukrainianLetters = "іїєґ".toSet()
-private val russianLetters = "ыэъё".toSet()
-private val ukrainianWords = "що як це та й ми ви ти коли чому хто котра година години дякую ласка добрий добре треба був гаразд так немає перекладач".split(" ").toSet()
-private val russianWords = "что как и мы вы когда почему кто который спасибо пожалуйста здравствуйте привет хорошо да нет или если меня сейчас нужно можно очень только сколько где".split(" ").toSet()
+private val CYRILLIC = setOf(Language.RU, Language.UK)
 
-/** The owner writes Russian, so it wins when nothing speaks for either. */
-private fun looksUkrainian(text: String): Boolean {
-    val lower = text.lowercase()
-    val letters = lower.count { it in ukrainianLetters } - lower.count { it in russianLetters }
-    if (letters != 0) return letters > 0
-    val words = lower.split(Regex("[^\\p{L}]+"))
-    return words.count { it in ukrainianWords } > words.count { it in russianWords }
-}
+private val letters = mapOf(Language.DE to "äöüß", Language.PL to "ąćęłńóśźż", Language.RU to "ыэъё", Language.UK to "іїєґ")
+
+private val commonWords = mapOf(
+    Language.EN to "the a an is are am was i you he she we they my your it this that to of in on at and or not no yes do does have has can could would will what when where who how much please hello hi thank thanks good for with need want",
+    Language.DE to "der die das ein eine einen ist sind bin war ich sie er wir ihr mein meine es zu von in im an am und oder nicht nein ja haben habe hat kann können was wann wo wer wie viel bitte hallo danke guten gut für mit auf brauche will",
+    Language.PL to "to jest są jestem był ja ty pan pani my mój moja w na z do od i lub nie tak mam ma czy można mogę co kiedy gdzie kto jak ile proszę dziękuję cześć dzień dobry dla potrzebuję chcę się",
+    Language.RU to "что как и мы вы когда почему кто который спасибо пожалуйста здравствуйте привет хорошо да нет или если меня сейчас нужно можно очень только сколько где",
+    Language.UK to "що як це та й ми ви ти коли чому хто котра година години дякую ласка добрий добре треба був гаразд так немає перекладач",
+).mapValues { (_, words) -> words.split(" ").toSet() }
+
+/** How many words can only, or most likely, be in [language]. */
+private fun signsOf(language: Language, text: String): Int =
+    text.lowercase().split(Regex("[^\\p{L}]+")).count { word -> word in commonWords.getValue(language) || word.any { it in letters[language].orEmpty() } }
 
 private val askingTheTime = Regex("сколько(\\s+сейчас)?\\s+врем(ени|я)(?=\\s*([?.!,]|$))", RegexOption.IGNORE_CASE)
 

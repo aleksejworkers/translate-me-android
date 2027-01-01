@@ -95,8 +95,7 @@
       "size": 32274593,
       "sha256": "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226",
       "unpack": "gz",
-      "license": "GPL-3.0-or-later",
-      "pack": "de"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "mt/ende/model.bin",
@@ -104,8 +103,7 @@
       "size": 22992073,
       "sha256": "e3a74458faba3ab2752ed8355c5e3979f13395279c8fc1bd3f54a3c2316e4975",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "de"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/ende/lex.bin",
@@ -113,8 +111,7 @@
       "size": 2314750,
       "sha256": "0370d79cda6fed5dfa8f9b2a0009459bd2766893825bb5b8b5114169d18da6c4",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "de"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/ende/vocab.spm",
@@ -122,8 +119,7 @@
       "size": 413879,
       "sha256": "3b2ddbfac73f994f151a8994447d6b3d41ab0d3435da56f79c233f34d03e45c2",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "de"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/deen/model.bin",
@@ -131,8 +127,7 @@
       "size": 22403755,
       "sha256": "38b245bcfc23f6d61fd98a187436ea1320a38f41896df411b103df3e83f51681",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "de"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/deen/lex.bin",
@@ -140,8 +135,7 @@
       "size": 2626658,
       "sha256": "231e9caf62e0e867775d5f4c1f4cfae21e37c70d9bf2bd628fa468aeeb2ba869",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "de"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/deen/vocab.spm",
@@ -149,8 +143,7 @@
       "size": 413879,
       "sha256": "88dcd7fdbf20dc60837ce837244d0d55b20f7079f2cbd2ba8e63530632028310",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "de"
+      "license": "MPL-2.0"
     },
     {
       "path": "tts/de",
@@ -158,8 +151,7 @@
       "size": 21250427,
       "sha256": "3d6a06c7d4ace72d1d21d9d0b655732e7373545968cf95f3a448a788cafb5f09",
       "unpack": "tar.bz2",
-      "license": "CC0-1.0 (dataset)",
-      "pack": "de"
+      "license": "CC0-1.0 (dataset)"
     },
     {
       "path": "asr/pl-cs-sk.tzf",
@@ -167,8 +159,7 @@
       "size": 31813790,
       "sha256": "571550b959e5214de3d8426db75cf108eda63bb532795200c32f0838fbb91849",
       "unpack": "gz",
-      "license": "GPL-3.0-or-later",
-      "pack": "pl"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "mt/enpl/model.bin",
@@ -176,8 +167,7 @@
       "size": 22577447,
       "sha256": "80b549e5f4d1d1db3f66f850c71683c9449a259e6eac2abe3b8f04f0781088ed",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "pl"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/enpl/lex.bin",
@@ -185,8 +175,7 @@
       "size": 1874327,
       "sha256": "6e7cbf38d9298877d9631a33a7bd3608326ba169be9a0fe9c7b2ee0c6c7e6d59",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "pl"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/enpl/vocab.spm",
@@ -194,8 +183,7 @@
       "size": 413194,
       "sha256": "13b8f1dc8bf7a29d052008d78aa4429b1311f8fd0fcb63c5490fe1714b00606c",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "pl"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/plen/model.bin",
@@ -203,8 +191,7 @@
       "size": 22630393,
       "sha256": "7f37aa5e065581c02fbd5fd4f3862a714944e223055edafe23095a68f3a49a76",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "pl"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/plen/lex.bin",
@@ -212,8 +199,7 @@
       "size": 2489764,
       "sha256": "7ad8ce0f56b7537a82e7e522a48ea440395a909c547621934cf70daa1c543c36",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "pl"
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/plen/vocab.spm",
@@ -221,8 +207,7 @@
       "size": 413194,
       "sha256": "90f3d5a707eb8b221ab4139de6146e4741ab3196fbadf4562b03d727a0f8b822",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "pl"
+      "license": "MPL-2.0"
     },
     {
       "path": "tts/pl",
@@ -230,8 +215,55 @@
       "size": 20891348,
       "sha256": "9f31d8b8d784e85822a8175fe7ac1c1a26303856d528c3f1be1f734448c76b4a",
       "unpack": "tar.bz2",
-      "license": "CC0-1.0 (dataset)",
-      "pack": "pl"
+      "license": "CC0-1.0 (dataset)"
+    },
+    {
+      "path": "mt/enuk/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/model.enuk.intgemm.alphas.bin.gz",
+      "size": 22864374,
+      "sha256": "a832a434ce97764c285dd9f7c193d0c283b80a61bf93fbafdcb8a6bd02273e12",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/enuk/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/lex.50.50.enuk.s2t.bin.gz",
+      "size": 1564122,
+      "sha256": "0c368488f43c5165c341b5112a02e42a1fabcc7bd0103d56262da025a9b3196f",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/enuk/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/vocab.enuk.spm.gz",
+      "size": 436850,
+      "sha256": "3e8e291d2c09f9ef98bace26e8092269807bbdad69f367d9a11b5c7c2cc009bb",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/uken/model.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/uk-en/spring-2024_WEPBsc-zQWSDn34b5KFscw/exported/model.uken.intgemm.alphas.bin.gz",
+      "size": 12677432,
+      "sha256": "7cbdd1d664b22e757320ba47f79c7f658d3a581383e1f73868fce83b3fcad3d1",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/uken/lex.bin",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/uk-en/spring-2024_WEPBsc-zQWSDn34b5KFscw/exported/lex.50.50.uken.s2t.bin.gz",
+      "size": 1790588,
+      "sha256": "86af22d2c43268f87fc5b5ba32485d25defceba5ed38195b27e6c25c44c07ab9",
+      "unpack": "gz",
+      "license": "MPL-2.0"
+    },
+    {
+      "path": "mt/uken/vocab.spm",
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/uk-en/spring-2024_WEPBsc-zQWSDn34b5KFscw/exported/vocab.uken.spm.gz",
+      "size": 415266,
+      "sha256": "7dbbba94effd24a118ade251686c0cea991217c29123362b36f56ea5f2de6362",
+      "unpack": "gz",
+      "license": "MPL-2.0"
     },
     {
       "path": "mt/ruuk/model.bin",
@@ -239,8 +271,7 @@
       "size": 164508085,
       "sha256": "dab086c7eb60ecef892883f0277554b576c9f5208a74ef8676b6d430db24d72c",
       "unpack": "gz",
-      "license": "Apache-2.0",
-      "pack": "uk"
+      "license": "Apache-2.0"
     },
     {
       "path": "mt/ruuk/vocab.spm",
@@ -248,8 +279,7 @@
       "size": 480979,
       "sha256": "ff521ac81d597043b5e67723580d577cea237591c327fc021e3dec52bb705042",
       "unpack": "gz",
-      "license": "Apache-2.0",
-      "pack": "uk"
+      "license": "Apache-2.0"
     },
     {
       "path": "tts/uk",
@@ -257,8 +287,7 @@
       "size": 19306173,
       "sha256": "490f402a8bf7cdf0c4457f146fa58d1e07da434bc46ce02b84f03007e5538df6",
       "unpack": "tar.bz2",
-      "license": "CC0-1.0 (dataset), CC-BY-SA-4.0 (stress dictionary)",
-      "pack": "uk"
+      "license": "CC0-1.0 (dataset), CC-BY-SA-4.0 (stress dictionary)"
     }
   ]
 }

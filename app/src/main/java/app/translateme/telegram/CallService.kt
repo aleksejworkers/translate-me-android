@@ -16,7 +16,6 @@ import android.os.IBinder
 import android.os.PowerManager
 import app.translateme.MainActivity
 import app.translateme.R
-import app.translateme.engine.Language
 import app.translateme.pipeline.ConversationState
 import app.translateme.pipeline.Phase
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +41,7 @@ fun noticeOf(call: CallPhase, talk: ConversationState): CallNotice? = when (call
     CallPhase.TALKING -> when (talk.phase) {
         Phase.TRANSLATING -> CallNotice.TRANSLATING
         Phase.SPEAKING -> CallNotice.SPEAKING
-        Phase.LISTENING, Phase.IDLE -> if (talk.speaker == Language.RU) CallNotice.YOUR_TURN else CallNotice.HEARING
+        Phase.LISTENING, Phase.IDLE -> if (talk.speaker == talk.me) CallNotice.YOUR_TURN else CallNotice.HEARING
     }
 }
 

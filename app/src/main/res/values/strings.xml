@@ -51,11 +51,10 @@
     <string name="call_thanks">Thank you. Now press Share log and send the log to the developer.</string>
     <string name="call_debugging">Banking apps may object to debugging. After the check turn off Developer options. Before the next check turn them on and start Shizuku again.</string>
     <string name="call_debugging_button">Developer options</string>
-    <string name="call_phrase" translatable="false">Здравствуйте! Это проверка переводчика.</string>
     <string name="translator">Translator</string>
     <string name="checks">Checks</string>
     <string name="translate">Translate</string>
-    <string name="translator_hint">Press a button and speak, or type text below. The language of typed text is recognized by its letters. Everything is translated on this phone and nothing is saved.</string>
+    <string name="translator_hint">Press a button and speak, or type text below. The language of typed text is recognized by its letters and words. Everything is translated on this phone and nothing is saved.</string>
     <string name="type_text">Text to translate</string>
     <string name="speak">Speak</string>
     <string name="copy">Copy translation</string>
@@ -73,9 +72,6 @@
     <string name="problem_engine">The translation failed. Try again. If it repeats, open Checks and share the log.</string>
     <string name="microphone_refused">To translate speech, allow the microphone. Typed text works without it.</string>
     <string name="open_settings">Open settings</string>
-    <string name="talk_done" translatable="false">Done / Готово</string>
-    <string name="talk_ru" translatable="false">Говорить</string>
-    <string name="talk_en" translatable="false">Speak</string>
     <string name="doubt_time">Check the time: it may have been misheard. Saying it in digits is safer: “ten thirty”.</string>
     <string name="doubt_number">Check the numbers: the translation differs from the original.</string>
     <string name="telegram_call">Call</string>
@@ -99,11 +95,10 @@
     <string name="tg_error_code">The code is wrong or expired.</string>
     <string name="tg_error_password">Wrong password.</string>
     <string name="tg_error_flood">Too many attempts. Telegram asks to wait: %1$s</string>
-    <string name="tg_contacts_intro">The other person answers in ordinary Telegram. Their language: %1$s. You speak Russian.</string>
+    <string name="tg_contacts_intro">The other person answers in ordinary Telegram and installs nothing.</string>
     <string name="tg_search">Search</string>
     <string name="tg_call">Call</string>
     <string name="tg_log_out">Log out</string>
-    <string name="tg_greeting">Hello! I am speaking through an automatic translator. Please use short sentences and wait for the translation after each one.</string>
     <string name="tg_dialing">Dialing…</string>
     <string name="tg_ringing">Ringing…</string>
     <string name="tg_connecting">Connecting…</string>
@@ -124,10 +119,7 @@
     <string name="german">German</string>
     <string name="polish">Polish</string>
     <string name="ukrainian">Ukrainian</string>
-    <string name="talk_uk" translatable="false">Говорити</string>
     <string name="sample_uk" translatable="false">Добрий день, я хочу забронювати номер на дві ночі.</string>
-    <string name="talk_de" translatable="false">Sprechen</string>
-    <string name="talk_pl" translatable="false">Mów</string>
     <string name="sample_de" translatable="false">Guten Tag, ich möchte ein Zimmer für zwei Nächte buchen.</string>
     <string name="sample_pl" translatable="false">Dzień dobry, chciałbym zarezerwować pokój na dwie noce.</string>
     <string name="notice_channel">Calls</string>
@@ -138,4 +130,7 @@
     <string name="notice_talk">Speak</string>
     <string name="notice_done">Done</string>
     <string name="about">About</string>
+    <string name="my_language">I speak</string>
+    <string name="their_language">They speak</string>
+    <string name="swap_languages">Swap languages</string>
 </resources>

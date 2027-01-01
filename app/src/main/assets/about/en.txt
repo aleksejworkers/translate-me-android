@@ -1,10 +1,10 @@
 Version {version}, build {build}. An early version: expect mistakes.
 
 # What it is
-A speech translator that runs on the phone itself, also without the internet. It helps you talk to a person whose language you do not know, face to face or in a Telegram call. Your language is Russian. The other person can speak English, German, Polish or Ukrainian.
+A speech translator that runs on the phone itself, also without the internet. It helps you talk to a person whose language you do not know, face to face or in a Telegram call. It knows English, German, Polish, Russian and Ukrainian, in any pair.
 
 # How to use it
-Face to face: choose the other person's language, press the button, say a phrase and wait for the translation. Then the other person does the same.
+Face to face: choose your language and the other person's, press the button, say a phrase and wait for the translation. Then the other person does the same.
 In a call: sign in to Telegram, choose a contact and call. The other person answers in ordinary Telegram and installs nothing. Speak in short phrases; the translation comes after a pause.
 You can also type or paste text and copy the translation.
 

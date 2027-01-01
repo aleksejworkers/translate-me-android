@@ -9,7 +9,7 @@ class RussianUkrainian(private val model: Translator, private val to: Language) 
     private val phrases = if (to == Language.UK) toUkrainian else toRussian
 
     /** The model needs the token at the start of every sentence. */
-    override fun translate(text: String): String = sentencesOf(text).joinToString(" ") { known(it) ?: translated(it) }
+    override fun translate(text: String): String = sentencesOf(text).joinToString(" ") { phrases.ready(it) ?: translated(it) }
 
     /** The model is shared and closed by its owner. */
     override fun close() = Unit
@@ -18,15 +18,7 @@ class RussianUkrainian(private val model: Translator, private val to: Language) 
         if (to == Language.UK) return model.translate("$token ${polite(sentence)}")
         // The model turns "гривень" into dollars, and sometimes "гривен" into roubles, but leaves "грн" alone.
         val russian = moneyInWords(model.translate("$token ${hryvnia.replace(sentence, "грн")}"), to)
-        return if (bill.containsMatchIn(sentence)) ofYou.replace(russian, "С вас") else russian
-    }
-
-    /** Alone, the shortest replies come out in the wrong language, and the model asks for the time word for word. */
-    private fun known(sentence: String): String? {
-        val words = sentence.trimEnd { !it.isLetter() }
-        val phrase = phrases[words.lowercase()] ?: return null
-        val end = sentence.substring(words.length)
-        return (if (sentence.first().isUpperCase()) phrase.replaceFirstChar(Char::uppercase) else phrase) + end
+        return if (isBill(sentence)) ofYou.replace(russian, "С вас") else russian
     }
 
     /** The model greets strangers with a familiar "привіт". */
@@ -35,11 +27,9 @@ class RussianUkrainian(private val model: Translator, private val to: Language) 
 
     private companion object {
         val greeting = Regex("(?<!\\p{L})здравствуй(?:те)?(?!\\p{L})", RegexOption.IGNORE_CASE)
-        val hryvnia = Regex("(?<!\\p{L})гривень(?!\\p{L})|₴", RegexOption.IGNORE_CASE)
-
-        /** "З вас 300 гривень" is a bill, not "out of you". */
-        val bill = Regex("^з вас .*(?:грив|грн|₴|долар|євро|копій)", RegexOption.IGNORE_CASE)
         val ofYou = Regex("^(?:Из|С) (?:вас|них)(?!\\p{L})", RegexOption.IGNORE_CASE)
+
+        /** Alone, the shortest replies come out in the wrong language, and the model asks for the time word for word. */
         val toUkrainian = mapOf(
             "да" to "так", "нет" to "ні", "не за что" to "нема за що",
             "который час" to "котра година", "который сейчас час" to "котра зараз година",
@@ -52,7 +42,7 @@ class RussianUkrainian(private val model: Translator, private val to: Language) 
 }
 
 // Not the ends of sentences: "ул. Шевченко", "вул. Шевченка", "500 грн. за ночь".
-private val abbreviations = "ул вул д буд кв г м обл р им ім тел грн руб коп т п стр обл просп пр бул пер пров див см гр мин хв сек др ін".split(" ").toSet()
+private val abbreviations = "ул вул д буд кв г м обл р им ім тел грн руб коп т п стр обл просп пр бул пер пров див см гр мин хв сек др ін mr mrs ms dr prof str nr ca godz".split(" ").toSet()
 private val end = Regex("[.!?…]+[»\")]*\\s+")
 
 /** The pieces together are the whole text, so nothing is lost. */

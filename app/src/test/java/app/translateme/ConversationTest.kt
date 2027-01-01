@@ -86,7 +86,7 @@ class ConversationTest {
     }
 
     private fun TestScope.conversation(microphone: () -> Flow<FloatArray> = endlessMicrophone, play: suspend (Pcm) -> Unit = { delay(1_000) }) =
-        Conversation(this, StandardTestDispatcher(testScheduler), engines, { microphone() }, { pcm, _ -> overlapped = overlapped || recording; play(pcm) }, { m, e -> logged.append(m).append(e) })
+        Conversation(this, StandardTestDispatcher(testScheduler), engines, { microphone() }, { pcm, _ -> overlapped = overlapped || recording; play(pcm) }, { m, e -> logged.append(m).append(e) }, Language.RU, Language.EN)
 
     @Test fun `speech is translated and spoken with the microphone off`() = runTest {
         script = mapOf(5 to listOf(AsrEvent.Partial("Добрый")), 9 to listOf(AsrEvent.Commit("Добрый день."), AsrEvent.EndOfUtterance(0.9f)))
@@ -116,7 +116,7 @@ class ConversationTest {
 
     @Test fun `another language changes the translation, the voice and typed text`() = runTest {
         val talk = conversation()
-        talk.setPeer(Language.PL)
+        talk.setLanguages(Language.RU, Language.PL)
         advanceUntilIdle()
         talk.translate("Добрый день")
         advanceUntilIdle()
@@ -292,15 +292,15 @@ class ConversationTest {
     }
 
     @Test fun `text helpers`() {
-        assertEquals(Language.RU, languageOf("Оплата через PayPal", Language.EN, Language.EN))
-        assertEquals(Language.EN, languageOf("Hello, Иван and all", Language.EN, Language.RU))
-        assertEquals(Language.EN, languageOf("10:30", Language.DE, Language.EN))
-        assertEquals(Language.UK, languageOf("Де тут аптека? Мені потрібні ліки.", Language.UK, Language.RU))
-        assertEquals(Language.UK, languageOf("Добрий день", Language.UK, Language.RU))
-        assertEquals(Language.RU, languageOf("Добрый день", Language.UK, Language.UK))
-        assertEquals(Language.RU, languageOf("Где тут аптека?", Language.UK, Language.UK))
-        assertEquals(Language.RU, languageOf("Паспорт", Language.UK, Language.UK))
-        assertEquals(Language.RU, languageOf("Добрий день", Language.EN, Language.EN))
+        assertEquals(Language.RU, languageOf("Оплата через PayPal", Language.RU, Language.EN, Language.EN))
+        assertEquals(Language.EN, languageOf("Hello, Иван and all", Language.RU, Language.EN, Language.RU))
+        assertEquals(Language.EN, languageOf("10:30", Language.RU, Language.DE, Language.EN))
+        assertEquals(Language.UK, languageOf("Де тут аптека? Мені потрібні ліки.", Language.RU, Language.UK, Language.RU))
+        assertEquals(Language.UK, languageOf("Добрий день", Language.RU, Language.UK, Language.RU))
+        assertEquals(Language.RU, languageOf("Добрый день", Language.RU, Language.UK, Language.UK))
+        assertEquals(Language.RU, languageOf("Где тут аптека?", Language.RU, Language.UK, Language.UK))
+        assertEquals(Language.RU, languageOf("Паспорт", Language.RU, Language.UK, Language.UK))
+        assertEquals(Language.RU, languageOf("Добрий день", Language.RU, Language.EN, Language.EN))
         assertEquals("Котра година?", clearQuestion("Скільки зараз часу?", Language.UK))
         assertEquals("Скільки часу це займе?", clearQuestion("Скільки часу це займе?", Language.UK))
         assertEquals(listOf("Привет!", "Как дела?", "Хорошо"), sentences("Привет! Как дела?\n\n—\nХорошо"))

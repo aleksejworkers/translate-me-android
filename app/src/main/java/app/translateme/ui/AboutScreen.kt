@@ -41,8 +41,10 @@ private enum class Document(val open: (Context) -> InputStream) {
     }),
 }
 
-/** The description has its own language buttons: the menu itself exists only in English and Russian. */
-private enum class AboutLanguage(val code: String, val label: String) { UK("uk", "Українська"), EN("en", "English"), RU("ru", "Русский") }
+/** The description has its own language buttons, so that it can be shown to the other person. */
+private enum class AboutLanguage(val code: String, val label: String) {
+    EN("en", "English"), DE("de", "Deutsch"), PL("pl", "Polski"), RU("ru", "Русский"), UK("uk", "Українська")
+}
 
 @Composable
 fun AboutScreen(modifier: Modifier = Modifier) {

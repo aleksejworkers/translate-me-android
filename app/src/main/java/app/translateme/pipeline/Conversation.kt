@@ -43,8 +43,10 @@ data class Turn(
 )
 
 data class ConversationState(
+    /** The language of the owner of the phone. */
+    val me: Language,
     /** The language of the other person. */
-    val peer: Language = Language.EN,
+    val peer: Language,
     val phase: Phase = Phase.IDLE,
     val speaker: Language? = null,
     val draft: String = "",
@@ -59,8 +61,8 @@ interface EngineSet {
     fun translator(from: Language, to: Language): Translator
     fun voice(language: Language): SpeechSynthesizer
 
-    /** Frees everything that a talk between Russian and [peer] does not need. */
-    fun keepOnly(peer: Language) = Unit
+    /** Frees everything that a talk between [me] and [peer] does not need. */
+    fun keepOnly(me: Language, peer: Language) = Unit
 }
 
 class MicrophoneException(message: String) : Exception(message)
@@ -78,9 +80,10 @@ class Conversation(
     /** The language is that of the voice. */
     private val play: suspend (Pcm, Language) -> Unit,
     private val log: (String, Throwable?) -> Unit,
-    peer: Language = Language.EN,
+    me: Language,
+    peer: Language,
 ) {
-    private val mutable = MutableStateFlow(ConversationState(peer))
+    private val mutable = MutableStateFlow(ConversationState(me, peer))
     val state: StateFlow<ConversationState> = mutable
 
     private var job: Job? = null
@@ -109,7 +112,7 @@ class Conversation(
     }
 
     /** One button on a call: the first press starts the owner's turn, the second one ends it. */
-    fun ownerButton() = state.value.let { if (it.phase == Phase.LISTENING && it.speaker == Language.RU) stopListening() else listen(Language.RU) }
+    fun ownerButton() = state.value.let { if (it.phase == Phase.LISTENING && it.speaker == it.me) stopListening() else listen(it.me) }
 
     /** Ends the turn now; what was said is still translated. */
     fun stopListening() {
@@ -119,7 +122,10 @@ class Conversation(
     fun translate(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
-        start { translateTurn(clean, languageOf(clean, state.value.peer, state.value.turns.lastOrNull()?.from ?: Language.RU), spoken = false) }
+        start {
+            val (me, peer) = state.value
+            translateTurn(clean, languageOf(clean, me, peer, state.value.turns.lastOrNull()?.from?.takeIf { it == peer } ?: me), spoken = false)
+        }
     }
 
     fun repeat(turn: Turn) = start { speak(turn) }
@@ -132,15 +138,15 @@ class Conversation(
 
     /** Loads everything a talk needs. Engine by engine, so that a phrase in between does not wait for all of them. */
     suspend fun warmUp() {
-        val peer = state.value.peer
+        val (me, peer) = state.value
         val steps = listOf<() -> Unit>(
             { engines.voice(peer) },
             { engines.recognizer(peer) },
-            { engines.recognizer(Language.RU) },
+            { engines.recognizer(me) },
             // The first translation is slower than the next ones.
-            { engines.translator(Language.RU, peer).translate("1") },
-            { engines.translator(peer, Language.RU).translate("1") },
-            { engines.voice(Language.RU) },
+            { engines.translator(me, peer).translate("1") },
+            { engines.translator(peer, me).translate("1") },
+            { engines.voice(me) },
         )
         try {
             for (step in steps) withContext(engineContext) { step() }
@@ -153,12 +159,12 @@ class Conversation(
     }
 
     /** Engines are swapped only after the running turn has let go of them. */
-    fun setPeer(peer: Language) = start {
-        mutable.update { it.copy(peer = peer) }
-        withContext(engineContext) { engines.keepOnly(peer) }
+    fun setLanguages(me: Language, peer: Language) = start {
+        mutable.update { it.copy(me = me, peer = peer) }
+        withContext(engineContext) { engines.keepOnly(me, peer) }
     }
 
-    private fun otherThan(language: Language) = if (language == Language.RU) state.value.peer else Language.RU
+    private fun otherThan(language: Language) = state.value.let { if (language == it.me) it.peer else it.me }
 
     fun setVoice(on: Boolean) {
         mutable.update { it.copy(voice = on) }

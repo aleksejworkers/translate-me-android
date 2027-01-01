@@ -1,0 +1,22 @@
+Version {version}, Build {build}. Eine frühe Version: Rechnen Sie mit Fehlern.
+
+# Was das ist
+Ein Sprachübersetzer, der auf dem Telefon selbst arbeitet, auch ohne Internet. Er hilft Ihnen, mit jemandem zu reden, dessen Sprache Sie nicht können: persönlich oder in einem Telegram-Anruf. Er kann Deutsch, Englisch, Polnisch, Russisch und Ukrainisch, in jedem Paar.
+
+# So benutzen Sie ihn
+Persönlich: Wählen Sie Ihre Sprache und die der anderen Person, tippen Sie auf die Taste, sagen Sie einen Satz und warten Sie auf die Übersetzung. Dann macht die andere Person dasselbe.
+Im Anruf: Melden Sie sich bei Telegram an, wählen Sie einen Kontakt und rufen Sie an. Die andere Person antwortet im normalen Telegram und installiert nichts. Sprechen Sie in kurzen Sätzen; die Übersetzung kommt mit einer Pause.
+Sie können auch Text eingeben oder einfügen und die Übersetzung kopieren.
+
+# Datenschutz
+Gesprochenes wird auf diesem Telefon erkannt, übersetzt und vorgelesen. Das Internet wird gebraucht, um die Modelle herunterzuladen (von GitHub und aus dem Speicher von Mozilla) und um sich bei Telegram anzumelden und anzurufen. Die andere Person hört die Übersetzung, nicht Ihre Stimme. Der Ton der Gespräche wird nicht gespeichert, es gibt keine Werbung und keine Analyse. Das Protokoll enthält keine Sätze, Namen oder Nummern und wird nur gesendet, wenn Sie es selbst teilen.
+
+# Verlassen Sie sich nicht allein darauf
+Die Übersetzung macht Fehler, auch bei Uhrzeiten, Zahlen und Namen. Bitten Sie beim Arzt, beim Anwalt oder im Notfall um einen menschlichen Dolmetscher oder lassen Sie sich Wichtiges wiederholen.
+
+# Lizenzen
+Freie Software unter GPL-3.0 oder neuer, ohne jede Gewährleistung. Sie dürfen sie zu den Bedingungen dieser Lizenz benutzen, ändern und weitergeben. Der Quellcode liegt auf der Release-Seite der App auf GitHub.
+
+> Text der Lizenz GPL-3.0
+> Bibliotheken und Stimmen
+> Anrufbibliothek NTgCalls

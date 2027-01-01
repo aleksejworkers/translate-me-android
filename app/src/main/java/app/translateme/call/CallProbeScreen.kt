@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import app.translateme.R
 
 @Composable
-fun CallProbeScreen(probe: CallProbe, onCheck: (String) -> Unit) {
+fun CallProbeScreen(probe: CallProbe, onCheck: () -> Unit) {
     val state = probe.state
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -41,10 +41,7 @@ fun CallProbeScreen(probe: CallProbe, onCheck: (String) -> Unit) {
             Access.OLD_SHIZUKU -> Step(R.string.call_old_shizuku, R.string.call_install_button) { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD))) }
             Access.NEEDS_PERMISSION -> Step(R.string.call_permission, R.string.call_allow, probe::requestPermission)
             Access.DENIED -> Step(R.string.call_denied, R.string.call_open_shizuku) { context.openShizuku() }
-            Access.READY -> {
-                val phrase = stringResource(R.string.call_phrase)
-                Step(R.string.call_ready, R.string.call_check) { onCheck(phrase) }
-            }
+            Access.READY -> Step(R.string.call_ready, R.string.call_check, onCheck)
         }
         if (state.access != Access.OLD_ANDROID && state.access != Access.NOT_INSTALLED) {
             Text(stringResource(R.string.call_debugging), style = MaterialTheme.typography.bodySmall)
