@@ -29,7 +29,8 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 - Russian ↔ English translation of speech and typed text, with spoken output
 - Outgoing Telegram calls: real conversations translated both ways, Russian ↔ English, the longest one 7 minutes. Not tried yet: other phones
 - A call goes on while the app is in the background: phrases were translated with the app minimized
-- Hryvnias and dollars are translated and spoken correctly in English
+- A Telegram call with Ukrainian: phrases are translated both ways, the voice starts about 1–2 s after the phrase
+- Hryvnias and dollars are translated correctly into English and from Ukrainian into Russian
 - German, Polish and Ukrainian load and speak on the phone; how good the translation is has not been checked with native speakers
 
 **Implemented, not yet confirmed on a phone or in real use**
@@ -38,7 +39,6 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 |---|---|
 | Calls that go on with the screen off; the Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
 | Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
-| Hryvnias in Ukrainian to Russian (the model turned them into dollars) | Unit tests, 131 phrases on a computer, a few under QEMU |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
