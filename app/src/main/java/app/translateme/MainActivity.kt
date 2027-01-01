@@ -7,27 +7,22 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,21 +31,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.translateme.call.CallProbeScreen
 import app.translateme.engine.Language
 import app.translateme.pipeline.ChainResult
 import app.translateme.ui.AboutScreen
+import app.translateme.ui.AppTheme
+import app.translateme.ui.BigButton
+import app.translateme.ui.Greetings
+import app.translateme.ui.Icons
 import app.translateme.ui.LanguagePicker
+import app.translateme.ui.MenuRow
+import app.translateme.ui.RoundButton
+import app.translateme.ui.Segments
 import app.translateme.ui.TelegramScreen
+import app.translateme.ui.TextInput
 import app.translateme.ui.TranslatorScreen
-import app.translateme.ui.VoiceSwitch
 
 private enum class Screen(val title: Int) {
     TRANSLATOR(R.string.translator),
     CALL(R.string.telegram_call),
+    MENU(R.string.menu),
     CHECKS(R.string.checks),
-    ABOUT(R.string.about), // opened from the title, has no chip
+    ABOUT(R.string.about);
+
+    val main get() = this == TRANSLATOR || this == CALL
 }
 
 class MainActivity : ComponentActivity() {
@@ -61,42 +68,52 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) takeText(intent)
         setContent {
-            MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                Surface(Modifier.fillMaxSize()) {
-                    var screen by rememberSaveable { mutableStateOf(Screen.TRANSLATOR) }
-                    // Older Android versions would close the app and with it a running call.
-                    BackHandler { if (screen != Screen.TRANSLATOR) screen = Screen.TRANSLATOR else moveTaskToBack(true) }
-                    Column(Modifier.safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-                            TextButton({ screen = Screen.ABOUT }) { Text(stringResource(R.string.about)) }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            (Screen.entries - Screen.ABOUT).forEach { FilterChip(screen == it, { screen = it }, { Text(stringResource(it.title)) }) }
-                        }
-                        if (screen == Screen.ABOUT) {
-                            AboutScreen(Modifier.weight(1f))
-                            return@Column
-                        }
-                        if (screen != Screen.CALL || model.state !is UiState.Ready) LanguagePicker(model.languages, model.canChooseLanguages, model::chooseLanguages)
-                        val state = model.state
-                        if (state is UiState.Ready && screen == Screen.CALL) {
-                            TelegramScreen(model.telegram, model.languages, model::chooseLanguages, Modifier.weight(1f))
-                        } else if (state is UiState.Ready && screen == Screen.TRANSLATOR) {
-                            VoiceSwitch(model.conversation)
-                            TranslatorScreen(model.conversation, model.input, { model.input = it }, Modifier.weight(1f))
-                        } else {
-                            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                when (state) {
-                                    is UiState.NeedModels -> NeedModels(state, model::download)
-                                    is UiState.Downloading -> Downloading(state)
-                                    is UiState.Ready -> TestScreen(state, model.languages, model::run)
-                                }
-                                if (screen == Screen.CHECKS) CallProbeScreen(model.callProbe, model::checkCall)
-                                TextButton(onClick = ::shareLog) { Text(stringResource(R.string.share_log)) }
-                            }
-                        }
-                    }
+            AppTheme { Surface(Modifier.fillMaxSize()) { App() } }
+        }
+    }
+
+    @Composable
+    private fun App() {
+        var screen by rememberSaveable { mutableStateOf(Screen.TRANSLATOR) }
+        var lastMain by rememberSaveable { mutableStateOf(Screen.TRANSLATOR) }
+        val back = {
+            when (screen) {
+                Screen.TRANSLATOR -> moveTaskToBack(true) // older Android versions would close the app and with it a running call
+                Screen.CALL -> screen = Screen.TRANSLATOR
+                Screen.MENU -> screen = lastMain
+                else -> screen = Screen.MENU
+            }
+        }
+        BackHandler { back() }
+        Column(Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                if (screen.main) {
+                    val tabs = listOf(Screen.TRANSLATOR, Screen.CALL)
+                    Segments(tabs.map(Screen::title), tabs.indexOf(screen), { screen = tabs[it] }, Modifier.weight(1f))
+                    RoundButton(Icons.Menu, R.string.menu, { lastMain = screen; screen = Screen.MENU })
+                } else {
+                    RoundButton(Icons.Back, R.string.back, { back() })
+                    Text(stringResource(screen.title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+                }
+            }
+            val state = model.state
+            when (screen) {
+                Screen.ABOUT -> AboutScreen(Modifier.weight(1f))
+                Screen.MENU -> Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                    MenuRow(Icons.Info, R.string.about, null) { screen = Screen.ABOUT }
+                    MenuRow(Icons.Pulse, R.string.checks, R.string.checks_note) { screen = Screen.CHECKS }
+                    MenuRow(Icons.Share, R.string.share_log, R.string.log_note, ::shareLog)
+                }
+                Screen.CHECKS -> Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp)) {
+                    if (state is UiState.Ready) TestScreen(state, model.languages, model::run)
+                    CallProbeScreen(model.callProbe, model::checkCall)
+                    TextButton(::shareLog) { Text(stringResource(R.string.share_log)) }
+                }
+                Screen.CALL if state is UiState.Ready -> TelegramScreen(model.telegram, model.languages, model::chooseLanguages, Modifier.weight(1f))
+                else -> {
+                    LanguagePicker(model.languages, model.canChooseLanguages, model::chooseLanguages)
+                    if (state is UiState.Ready) TranslatorScreen(model.conversation, model.input, { model.input = it }, Modifier.weight(1f))
+                    else Setup(state, model.languages, model::download, ::shareLog, Modifier.weight(1f))
                 }
             }
         }
@@ -149,19 +166,32 @@ class MainActivity : ComponentActivity() {
 
 private fun megabytes(bytes: Long) = (bytes + 999_999) / 1_000_000
 
+/** Before the first talk: the models of the chosen pair have to be downloaded. */
 @Composable
-private fun NeedModels(state: UiState.NeedModels, onDownload: () -> Unit) {
-    Text(stringResource(R.string.models_needed, megabytes(state.totalBytes)))
-    state.error?.let { ErrorText(it) }
-    Button(onDownload, Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-        Text(stringResource(if (state.error == null) R.string.download else R.string.retry))
+private fun Setup(state: UiState, languages: Pair<Language, Language>, onDownload: () -> Unit, onShareLog: () -> Unit, modifier: Modifier) {
+    val type = MaterialTheme.typography
+    Column(modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(20.dp)) {
+            Greetings(languages.first, languages.second, Modifier.padding(top = 24.dp))
+            when (state) {
+                is UiState.NeedModels -> {
+                    Text(stringResource(R.string.models_needed, megabytes(state.totalBytes)), style = type.bodyLarge)
+                    state.error?.let {
+                        ErrorText(it)
+                        if (it is UiError.Other) TextButton(onShareLog) { Text(stringResource(R.string.share_log)) }
+                    }
+                }
+                is UiState.Downloading -> {
+                    val done = state.doneBytes.toFloat() / state.totalBytes
+                    Text("${(done * 100).toInt()} %", style = type.displayLarge)
+                    LinearProgressIndicator({ done }, Modifier.fillMaxWidth().height(12.dp), drawStopIndicator = {})
+                    Text(stringResource(R.string.downloading, megabytes(state.doneBytes), megabytes(state.totalBytes)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = type.bodyLarge)
+                }
+                is UiState.Ready -> Unit
+            }
+        }
+        if (state is UiState.NeedModels) BigButton(if (state.error == null) R.string.download else R.string.retry, onDownload)
     }
-}
-
-@Composable
-private fun Downloading(state: UiState.Downloading) {
-    Text(stringResource(R.string.downloading, megabytes(state.doneBytes), megabytes(state.totalBytes)))
-    LinearProgressIndicator({ state.doneBytes.toFloat() / state.totalBytes }, Modifier.fillMaxWidth())
 }
 
 @Composable
@@ -187,12 +217,8 @@ private fun TestScreen(state: UiState.Ready, languages: Pair<Language, Language>
             )
         }
     }
-    OutlinedTextField(phrase, { phrase = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.phrase)) })
-    Button(
-        onClick = { onRun(phrase.trim(), from) },
-        enabled = !state.running && phrase.isNotBlank(),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-    ) { Text(stringResource(if (state.running) R.string.running else R.string.run)) }
+    TextInput(phrase, { phrase = it }, R.string.phrase, lines = 5)
+    BigButton(if (state.running) R.string.running else R.string.run, { onRun(phrase.trim(), from) }, enabled = !state.running && phrase.isNotBlank())
     state.error?.let { ErrorText(it) }
     state.result?.let { Result(it) }
 }

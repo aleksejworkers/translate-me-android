@@ -70,6 +70,8 @@ web "OpenSSL" openssl/openssl "$OPENSSL_COMMIT" LICENSE.txt
 web "Shizuku API" RikkaApps/Shizuku-API master LICENSE
 web "LLVM libc++" llvm/llvm-project llvmorg-19.1.0 libcxx/LICENSE.TXT
 
+web "Geologica font" google/fonts main ofl/geologica/OFL.txt
+
 cat >> "$tmp" <<'EOF'
 
 

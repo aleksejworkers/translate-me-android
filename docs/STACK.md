@@ -50,6 +50,7 @@
 |---|---|---|
 | Язык | Kotlin | 2.2.21 |
 | Интерфейс | Jetpack Compose, Material 3 | BOM 2025.12.00 |
+| Шрифт | Geologica (OFL 1.1), три начертания с Google Fonts, лежит в приложении | v5 |
 | Экран и состояние | AndroidX Activity, Lifecycle | 1.12.0, 2.10.0 |
 | Фоновая работа | Kotlin Coroutines | 1.10.2 |
 | Распаковка моделей | Apache Commons Compress | 1.28.0 |

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -25,9 +26,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.translateme.BuildConfig
+import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.InputStream
 
 private enum class Document(val open: (Context) -> InputStream) {
     GPL({ it.assets.open("licenses/GPL-3.0.txt") }),
@@ -66,7 +67,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
     val (titles, lines) = text.lines().filter(String::isNotBlank).partition { it.startsWith("> ") }
     Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AboutLanguage.entries.forEach { FilterChip(it == language, { language = it }, { Text(it.label) }) }
+            AboutLanguage.entries.forEach { FilterChip(it == language, { language = it }, { Text(it.label) }, shape = CircleShape) }
         }
         lines.forEach {
             if (it.startsWith("# ")) Text(it.drop(2), style = MaterialTheme.typography.titleMedium) else Text(it)

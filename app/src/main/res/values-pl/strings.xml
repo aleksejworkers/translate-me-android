@@ -63,10 +63,11 @@
     <string name="phase_speaking">Mówię…</string>
     <string name="cancel">Anuluj</string>
     <string name="clear">Wyczyść</string>
-    <string name="speak_translation">Czytaj tłumaczenie</string>
+    <string name="voice_on">Głos włączony</string>
+    <string name="voice_off">Głos wyłączony</string>
     <string name="problem_no_speech">Nic nie usłyszano. Naciśnij przycisk i mów bliżej telefonu.</string>
     <string name="problem_microphone">Mikrofon jest zajęty. Zamknij inne aplikacje, które go używają, zakończ połączenie i spróbuj ponownie.</string>
-    <string name="problem_engine">Tłumaczenie się nie udało. Spróbuj ponownie. Jeśli to się powtórzy, otwórz „Testy” i udostępnij dziennik.</string>
+    <string name="problem_engine">Tłumaczenie się nie udało. Spróbuj ponownie. Jeśli to się powtórzy, otwórz menu i udostępnij dziennik.</string>
     <string name="microphone_refused">Aby tłumaczyć mowę, zezwól na dostęp do mikrofonu. Tekst jest tłumaczony także bez niego.</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="doubt_time">Sprawdź godzinę: mogła zostać źle rozpoznana. Pewniej jest podawać cyfry: „dziesiąta trzydzieści”.</string>
@@ -99,7 +100,8 @@
     <string name="tg_dialing">Wybieranie…</string>
     <string name="tg_ringing">Dzwoni…</string>
     <string name="tg_connecting">Łączenie…</string>
-    <string name="tg_talking">Trwa rozmowa. Możesz wyjść z aplikacji, połączenie nie zostanie przerwane.</string>
+    <string name="tg_talking">Trwa rozmowa</string>
+    <string name="tg_keeps_going">Możesz wyjść z aplikacji, połączenie nie zostanie przerwane.</string>
     <string name="tg_finished">Rozmowa zakończona</string>
     <string name="tg_declined">Rozmówca odrzucił połączenie</string>
     <string name="tg_missed">Brak odpowiedzi</string>
@@ -127,4 +129,8 @@
     <string name="my_language">Mój język</string>
     <string name="their_language">Rozmówca</string>
     <string name="swap_languages">Zamień języki</string>
+    <string name="menu">Menu</string>
+    <string name="back">Wstecz</string>
+    <string name="checks_note">Silniki i zwykła rozmowa telefoniczna</string>
+    <string name="log_note">Nie zawiera Twoich słów, numerów ani imion</string>
 </resources>

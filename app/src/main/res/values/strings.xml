@@ -66,10 +66,11 @@
     <string name="phase_speaking">Speaking…</string>
     <string name="cancel">Cancel</string>
     <string name="clear">Clear</string>
-    <string name="speak_translation">Speak the translation</string>
+    <string name="voice_on">Voice is on</string>
+    <string name="voice_off">Voice is off</string>
     <string name="problem_no_speech">Nothing was heard. Press the button and speak closer to the phone.</string>
     <string name="problem_microphone">The microphone is busy. Close other apps that use it, end the call and try again.</string>
-    <string name="problem_engine">The translation failed. Try again. If it repeats, open Checks and share the log.</string>
+    <string name="problem_engine">The translation failed. Try again. If it repeats, open the menu and share the log.</string>
     <string name="microphone_refused">To translate speech, allow the microphone. Typed text works without it.</string>
     <string name="open_settings">Open settings</string>
     <string name="doubt_time">Check the time: it may have been misheard. Saying it in digits is safer: “ten thirty”.</string>
@@ -102,7 +103,8 @@
     <string name="tg_dialing">Dialing…</string>
     <string name="tg_ringing">Ringing…</string>
     <string name="tg_connecting">Connecting…</string>
-    <string name="tg_talking">You are talking. The call goes on when you leave the app.</string>
+    <string name="tg_talking">In a call</string>
+    <string name="tg_keeps_going">You can leave the app, the call will go on.</string>
     <string name="tg_finished">Call ended</string>
     <string name="tg_declined">The call was declined</string>
     <string name="tg_missed">No answer</string>
@@ -133,4 +135,8 @@
     <string name="my_language">I speak</string>
     <string name="their_language">They speak</string>
     <string name="swap_languages">Swap languages</string>
+    <string name="menu">Menu</string>
+    <string name="back">Back</string>
+    <string name="checks_note">The engines and an ordinary call</string>
+    <string name="log_note">It has no words, numbers or names of yours</string>
 </resources>

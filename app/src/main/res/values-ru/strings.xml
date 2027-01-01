@@ -63,10 +63,11 @@
     <string name="phase_speaking">Говорю…</string>
     <string name="cancel">Отмена</string>
     <string name="clear">Очистить</string>
-    <string name="speak_translation">Озвучивать перевод</string>
+    <string name="voice_on">Озвучка включена</string>
+    <string name="voice_off">Озвучка выключена</string>
     <string name="problem_no_speech">Ничего не расслышал. Нажмите кнопку и говорите ближе к телефону.</string>
     <string name="problem_microphone">Микрофон занят. Закройте другие приложения, которые его используют, завершите звонок и попробуйте ещё раз.</string>
-    <string name="problem_engine">Перевод не получился. Попробуйте ещё раз. Если повторится, откройте «Проверки» и поделитесь логом.</string>
+    <string name="problem_engine">Перевод не получился. Попробуйте ещё раз. Если повторится, откройте меню и поделитесь логом.</string>
     <string name="microphone_refused">Чтобы переводить речь, разрешите доступ к микрофону. Текст переводится и без него.</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="doubt_time">Проверьте время: оно могло распознаться неверно. Надёжнее говорить цифрами: «десять тридцать».</string>
@@ -99,7 +100,8 @@
     <string name="tg_dialing">Набираем…</string>
     <string name="tg_ringing">Идут гудки…</string>
     <string name="tg_connecting">Соединяем…</string>
-    <string name="tg_talking">Идёт разговор. Приложение можно свернуть, звонок продолжится.</string>
+    <string name="tg_talking">Идёт разговор</string>
+    <string name="tg_keeps_going">Приложение можно свернуть, звонок продолжится.</string>
     <string name="tg_finished">Звонок завершён</string>
     <string name="tg_declined">Собеседник отклонил звонок</string>
     <string name="tg_missed">Собеседник не ответил</string>
@@ -127,4 +129,8 @@
     <string name="my_language">Мой язык</string>
     <string name="their_language">Собеседник</string>
     <string name="swap_languages">Поменять языки местами</string>
+    <string name="menu">Меню</string>
+    <string name="back">Назад</string>
+    <string name="checks_note">Движки и обычный звонок</string>
+    <string name="log_note">В нём нет ваших слов, номеров и имён</string>
 </resources>

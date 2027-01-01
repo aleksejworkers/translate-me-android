@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -26,7 +25,6 @@ fun CallProbeScreen(probe: CallProbe, onCheck: () -> Unit) {
     val state = probe.state
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HorizontalDivider()
         Text(stringResource(R.string.call_title), style = MaterialTheme.typography.titleLarge)
         if (state.running) {
             Running(state.stage, probe::stop)

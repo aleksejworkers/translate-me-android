@@ -63,10 +63,11 @@
     <string name="phase_speaking">Ich spreche…</string>
     <string name="cancel">Abbrechen</string>
     <string name="clear">Leeren</string>
-    <string name="speak_translation">Übersetzung vorlesen</string>
+    <string name="voice_on">Vorlesen an</string>
+    <string name="voice_off">Vorlesen aus</string>
     <string name="problem_no_speech">Nichts gehört. Tippen Sie auf die Taste und sprechen Sie näher am Telefon.</string>
     <string name="problem_microphone">Das Mikrofon ist belegt. Schließen Sie andere Apps, die es benutzen, beenden Sie den Anruf und versuchen Sie es erneut.</string>
-    <string name="problem_engine">Die Übersetzung ist fehlgeschlagen. Versuchen Sie es erneut. Wenn es wieder passiert, öffnen Sie „Tests“ und teilen Sie das Protokoll.</string>
+    <string name="problem_engine">Die Übersetzung ist fehlgeschlagen. Versuchen Sie es erneut. Wenn es wieder passiert, öffnen Sie das Menü und teilen Sie das Protokoll.</string>
     <string name="microphone_refused">Um Gesprochenes zu übersetzen, erlauben Sie das Mikrofon. Text wird auch ohne es übersetzt.</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="doubt_time">Prüfen Sie die Uhrzeit: Sie wurde vielleicht falsch verstanden. Sicherer sind Ziffern: „zehn Uhr dreißig“.</string>
@@ -99,7 +100,8 @@
     <string name="tg_dialing">Wählen…</string>
     <string name="tg_ringing">Es klingelt…</string>
     <string name="tg_connecting">Verbinden…</string>
-    <string name="tg_talking">Sie sprechen. Der Anruf geht weiter, wenn Sie die App verlassen.</string>
+    <string name="tg_talking">Im Gespräch</string>
+    <string name="tg_keeps_going">Sie können die App verlassen, der Anruf geht weiter.</string>
     <string name="tg_finished">Anruf beendet</string>
     <string name="tg_declined">Der Anruf wurde abgelehnt</string>
     <string name="tg_missed">Keine Antwort</string>
@@ -125,6 +127,10 @@
     <string name="notice_done">Fertig</string>
     <string name="about">Über die App</string>
     <string name="my_language">Ich spreche</string>
-    <string name="their_language">Die andere Person</string>
+    <string name="their_language">Gegenüber</string>
     <string name="swap_languages">Sprachen tauschen</string>
+    <string name="menu">Menü</string>
+    <string name="back">Zurück</string>
+    <string name="checks_note">Die Engines und ein normaler Anruf</string>
+    <string name="log_note">Es enthält keine Wörter, Nummern oder Namen von Ihnen</string>
 </resources>

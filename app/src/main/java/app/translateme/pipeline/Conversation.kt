@@ -14,11 +14,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
+import kotlin.math.log10
+import kotlin.math.sqrt
 
 enum class Phase { IDLE, LISTENING, TRANSLATING, SPEAKING }
 
@@ -85,6 +88,11 @@ class Conversation(
 ) {
     private val mutable = MutableStateFlow(ConversationState(me, peer))
     val state: StateFlow<ConversationState> = mutable
+
+    private val loudnessNow = MutableStateFlow(0f)
+
+    /** How loud the one being listened to is, 0 to 1, ten times a second. Lets people see that they are heard. */
+    val loudness: StateFlow<Float> = loudnessNow
 
     private var job: Job? = null
     private var nextId = 0L
@@ -220,7 +228,7 @@ class Conversation(
 
     private suspend fun hear(from: Language): String = coroutineScope {
         // Recording starts before the engine is loaded, so the first words are not lost.
-        val audio = microphone(from).produceIn(this)
+        val audio = microphone(from).onEach { loudnessNow.value = loudnessOf(it) }.produceIn(this)
         try {
             withContext(engineContext) {
                 engines.recognizer(from).open(from).use { session ->
@@ -236,6 +244,7 @@ class Conversation(
             }
         } finally {
             audio.cancel()
+            loudnessNow.value = 0f
         }
     }
 
@@ -274,4 +283,11 @@ class Conversation(
     private companion object {
         const val RETRY_MS = 1_000L
     }
+}
+
+/** Quiet rooms are about -55 dB, loud speech close to the phone about -15 dB. */
+internal fun loudnessOf(pcm: FloatArray): Float {
+    if (pcm.isEmpty()) return 0f
+    val mean = sqrt(pcm.fold(0f) { sum, x -> sum + x * x } / pcm.size)
+    return ((20 * log10(mean + 1e-6f) + 55) / 40).coerceIn(0f, 1f)
 }

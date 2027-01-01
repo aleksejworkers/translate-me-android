@@ -63,10 +63,11 @@
     <string name="phase_speaking">Говорю…</string>
     <string name="cancel">Скасувати</string>
     <string name="clear">Очистити</string>
-    <string name="speak_translation">Озвучувати переклад</string>
+    <string name="voice_on">Озвучення увімкнено</string>
+    <string name="voice_off">Озвучення вимкнено</string>
     <string name="problem_no_speech">Нічого не почуто. Натисніть кнопку й говоріть ближче до телефона.</string>
     <string name="problem_microphone">Мікрофон зайнятий. Закрийте інші застосунки, які його використовують, завершіть дзвінок і спробуйте ще раз.</string>
-    <string name="problem_engine">Не вдалося перекласти. Спробуйте ще раз. Якщо повториться, відкрийте «Перевірки» й поділіться логом.</string>
+    <string name="problem_engine">Не вдалося перекласти. Спробуйте ще раз. Якщо повториться, відкрийте меню й поділіться логом.</string>
     <string name="microphone_refused">Щоб перекладати мовлення, дозвольте доступ до мікрофона. Текст перекладається й без нього.</string>
     <string name="open_settings">Відкрити налаштування</string>
     <string name="doubt_time">Перевірте час: його могло бути розпізнано неправильно. Надійніше говорити цифрами: «десять тридцять».</string>
@@ -99,7 +100,8 @@
     <string name="tg_dialing">Набираємо…</string>
     <string name="tg_ringing">Ідуть гудки…</string>
     <string name="tg_connecting">З’єднуємо…</string>
-    <string name="tg_talking">Триває розмова. Застосунок можна згорнути, дзвінок не перерветься.</string>
+    <string name="tg_talking">Триває розмова</string>
+    <string name="tg_keeps_going">Застосунок можна згорнути, дзвінок триватиме.</string>
     <string name="tg_finished">Дзвінок завершено</string>
     <string name="tg_declined">Співрозмовник відхилив дзвінок</string>
     <string name="tg_missed">Співрозмовник не відповів</string>
@@ -127,4 +129,8 @@
     <string name="my_language">Моя мова</string>
     <string name="their_language">Співрозмовник</string>
     <string name="swap_languages">Поміняти мови місцями</string>
+    <string name="menu">Меню</string>
+    <string name="back">Назад</string>
+    <string name="checks_note">Рушії та звичайний дзвінок</string>
+    <string name="log_note">У ньому немає ваших слів, номерів та імен</string>
 </resources>

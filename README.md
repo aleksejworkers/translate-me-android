@@ -41,6 +41,7 @@ The models are downloaded once and only for the chosen pair: from 120 MB (Ukrain
 | Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
 | Choosing your own language: any pair of English, German, Polish, Russian and Ukrainian (not in 0.1.0) | Unit tests, the screen under Robolectric, phrases on a computer for some of the pairs |
 | The menu in Ukrainian, German and Polish | The screen under Robolectric; not proofread by native speakers |
+| The new look of the app: two colours for two people, large translation, voice level on the button | Screens under Robolectric in light and dark themes and with large text |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
@@ -115,7 +116,7 @@ adb install app/build/outputs/apk/release/app-release.apk
 
 On a GitHub runner the native part takes about 45 minutes the first time and is cached afterwards. The phone must be 64-bit ARM with Android 9 or newer.
 
-**On the phone:** open the app, download the models, then choose Checks → Check. The app speaks a phrase to itself, recognizes, translates and voices it, and shows the time of every step.
+**On the phone:** open the app, download the models, then choose Menu → Checks → Check. The app speaks a phrase to itself, recognizes, translates and voices it, and shows the time of every step.
 
 ## Roadmap
 

@@ -17,6 +17,7 @@ import app.translateme.pipeline.Phase
 import app.translateme.pipeline.Problem
 import app.translateme.pipeline.clearQuestion
 import app.translateme.pipeline.languageOf
+import app.translateme.pipeline.loudnessOf
 import app.translateme.pipeline.sentences
 import app.translateme.pipeline.translateLines
 import app.translateme.telegram.CallNotice
@@ -102,6 +103,17 @@ class ConversationTest {
         assertFalse(recording || overlapped)
         assertEquals(Phase.IDLE, talk.state.value.phase)
         assertFalse("speech leaked into the log", logged.contains("обрый"))
+    }
+
+    @Test fun `loudness follows the voice and falls to zero afterwards`() = runTest {
+        script = mapOf(5 to listOf(AsrEvent.Commit("Добрый день."), AsrEvent.EndOfUtterance(0.9f)))
+        val talk = conversation({ flow { while (true) { delay(100); emit(FloatArray(1_600) { 0.1f }) } } })
+        talk.listen(Language.RU)
+        advanceTimeBy(250)
+        assertEquals(0.875f, talk.loudness.value, 0.01f)
+        advanceUntilIdle()
+        assertEquals(0f, talk.loudness.value)
+        assertEquals(0f, loudnessOf(FloatArray(10)))
     }
 
     @Test fun `done button ends the turn and keeps the words`() = runTest {
