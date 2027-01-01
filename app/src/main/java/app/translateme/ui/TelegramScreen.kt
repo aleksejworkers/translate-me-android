@@ -27,8 +27,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -218,7 +216,7 @@ internal fun CallContent(call: CallState, state: ConversationState, conversation
                 Text(listOf(phaseText(call), call.emojis).filter(String::isNotEmpty).joinToString("  "), color = if (call.end == CallEnd.FAILED) colors.error else colors.onSurfaceVariant, style = type.bodyMedium)
             }
             // Up here, far from the button that is pressed all the time.
-            if (call.phase != CallPhase.ENDED) IconButton(onHangUp, Modifier.size(56.dp), colors = IconButtonDefaults.iconButtonColors(colors.error, colors.onError)) {
+            if (call.phase != CallPhase.ENDED) RaisedKey(onHangUp, CircleShape, colors.error, colors.onError, Modifier.size(56.dp)) {
                 Icon(Icons.Phone, stringResource(R.string.tg_hang_up), Modifier.size(28.dp).rotate(135f))
             }
         }

@@ -17,8 +17,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -71,7 +69,8 @@ internal fun VoiceBars(loudness: StateFlow<Float>, color: Color, modifier: Modif
 
 @Composable
 internal fun RoundButton(icon: ImageVector, label: Int, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, container: Color = Color.Transparent, content: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
-    IconButton(onClick, modifier.size(48.dp), enabled, IconButtonDefaults.iconButtonColors(container, content)) { Icon(icon, stringResource(label)) }
+    if (container == Color.Transparent) IconButton(onClick, modifier.size(48.dp), enabled, IconButtonDefaults.iconButtonColors(container, content)) { Icon(icon, stringResource(label)) }
+    else RaisedKey(onClick, CircleShape, container, content, modifier.size(48.dp), enabled) { Icon(icon, stringResource(label)) }
 
 /** Switches between the two main screens. */
 @Composable
@@ -90,10 +89,9 @@ internal fun Segments(titles: List<Int>, selected: Int, onSelect: (Int) -> Unit,
 }
 
 @Composable
-internal fun BigButton(text: Int, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null) =
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 64.dp), enabled, MaterialTheme.shapes.large, ButtonDefaults.buttonColors()) {
-        if (icon != null) Icon(icon, null, Modifier.padding(end = 10.dp))
-        Text(stringResource(text), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+internal fun BigButton(text: Int, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    RaisedKey(onClick, MaterialTheme.shapes.large, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, modifier.fillMaxWidth().heightIn(min = 64.dp), enabled) {
+        Text(stringResource(text), Modifier.padding(horizontal = 20.dp, vertical = 12.dp), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 
 @Composable
@@ -147,5 +145,5 @@ private fun Hello(language: Language, shape: RoundedCornerShape, container: Colo
         Language.RU -> "Привет"
         Language.UK -> "Привіт"
     }
-    Text(word, modifier.background(container, shape).padding(horizontal = 26.dp, vertical = 14.dp), content, style = MaterialTheme.typography.displaySmall, maxLines = 1)
+    Text(word, modifier.raised(container, shape).padding(horizontal = 26.dp, vertical = 14.dp), content, style = MaterialTheme.typography.displaySmall, maxLines = 1)
 }

@@ -271,7 +271,7 @@ private fun VoiceAndClear(state: ConversationState, conversation: Conversation) 
 @Composable
 internal fun TalkButtons(languages: List<Language>, state: ConversationState, conversation: Conversation, onTalk: (Language) -> Unit) {
     val speaking = state.speaker.takeIf { state.phase == Phase.LISTENING && it in languages }
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
         languages.forEach { language ->
             val weight by animateFloatAsState(if (speaking == language) 2.6f else 1f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow), label = "talk")
             TalkButton(language, state, conversation, speaking == language, speaking != null && speaking != language, { onTalk(language) }, Modifier.weight(weight).fillMaxHeight())
@@ -293,7 +293,7 @@ private fun TalkButton(language: Language, state: ConversationState, conversatio
     }
     val container = if (mine) colors.primary else colors.tertiary
     val content = if (mine) colors.onPrimary else colors.onTertiary
-    Surface(onClick, modifier.heightIn(min = 112.dp), shape = RoundedCornerShape(30.dp), color = container, contentColor = content) {
+    RaisedKey(onClick, RoundedCornerShape(30.dp), container, content, modifier.heightIn(min = 112.dp)) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), Arrangement.spacedBy(6.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
             if (active) VoiceBars(conversation.loudness, content, Modifier.fillMaxWidth(0.7f).height(40.dp), count = 15)
             else Icon(Icons.Mic, null, Modifier.size(30.dp))
