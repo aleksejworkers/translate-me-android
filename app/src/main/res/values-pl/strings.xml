@@ -125,6 +125,6 @@
     <string name="notice_done">Gotowe</string>
     <string name="about">O aplikacji</string>
     <string name="my_language">Mój język</string>
-    <string name="their_language">Język rozmówcy</string>
+    <string name="their_language">Rozmówca</string>
     <string name="swap_languages">Zamień języki</string>
 </resources>

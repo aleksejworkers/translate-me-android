@@ -8,7 +8,7 @@ The use case that started it: a Russian speaker has to call an English-speaking 
 
 It translates phrase by phrase: you speak, the app translates, the other side hears a synthesized voice. It is not simultaneous interpreting.
 
-> **Early stage.** The offline translator works on a real phone, and a real 7-minute conversation over Telegram went well. The delay has not been measured in full. There is no public release yet.
+> **Early stage.** The offline translator works on a real phone, and a real 7-minute conversation over Telegram went well. The delay has not been measured in full. The first release is [0.1.0](https://github.com/aleksejworkers/translate-me-android/releases/tag/v0.1.0); every pair in it includes Russian.
 
 ## How it works
 
@@ -21,7 +21,7 @@ microphone or call → tinyasr (speech to text) → Bergamot (translation) → P
 - **[Piper](https://github.com/k2-fsa/sherpa-onnx)** voices, run by sherpa-onnx.
 - **[TDLib](https://github.com/tdlib/td)** and **[NTgCalls](https://github.com/pytgcalls/ntgcalls)**: signing in to Telegram and the sound of the call.
 
-The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish and 184 MB for Ukrainian. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
+The models are downloaded once and only for the chosen pair: from 120 MB (Ukrainian and English) to 245 MB (Russian and Ukrainian), 131 MB for Russian and English. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
 
 ## Status
 
@@ -39,6 +39,8 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 |---|---|
 | Calls that go on with the screen off; the Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
 | Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
+| Choosing your own language: any pair of English, German, Polish, Russian and Ukrainian (not in 0.1.0) | Unit tests, the screen under Robolectric, phrases on a computer for some of the pairs |
+| The menu in Ukrainian, German and Polish | The screen under Robolectric; not proofread by native speakers |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
@@ -50,7 +52,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 
 - On the phone above, translating a phrase from Russian to English took 57–175 ms and recognition about 0.5 s. A voice takes about 3 s to load the first time.
 - Of 26 everyday Russian phrases, 21 were translated well into English and 5 were not. For example, "перенести запись" (move the appointment) became "move the recording". The app can translate a phrase back, so you can see what the other person will understand.
-- Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense. Ukrainian had the same problem, so now it is translated directly.
+- Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense. Ukrainian had the same problem, so now Russian and Ukrainian are translated directly. Pairs without Russian and English also go through English: the German "Die Wohnung ist noch frei" (still available) became "free of charge" in Ukrainian.
 - The recognizer often gets the hour wrong in times spoken as words ("quarter to five"). The app marks such phrases.
 - In the first call the engines were loading during the conversation, which added pauses of up to 3 s. They now load while the phone rings; this has not been tried in a real call yet.
 - For German or Polish four translation models are loaded at once: about 400 MB of memory, 510 MB at the peak, measured under QEMU.
@@ -71,7 +73,7 @@ This project is not affiliated with Telegram.
 ```
 app/src/main/java/app/translateme/
   engine/        engine interfaces and their wrappers
-  pipeline/      the conversation, end of a phrase, times and numbers, translation through English
+  pipeline/      the conversation, end of a phrase, times and numbers, translation and the choice of models for a pair
   telegram/      sign-in, contacts and calls
   call/          the Shizuku probe
   audio/         microphone and speaker
@@ -120,7 +122,7 @@ On a GitHub runner the native part takes about 45 minutes the first time and is 
 1. Test Telegram calls with more people and phones, measure the delay and fix what comes up.
 2. Shorten the pause between a phrase and its translation in calls, and test long calls in the background.
 3. Have native speakers check German, Polish and Ukrainian; add ready translations for common phrases the models get wrong.
-4. Publish the first signed release (0.1.0 is prepared), and translate the main documents into English.
+4. Check the new language pairs on a phone and release 0.2.0; translate the main documents into English.
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) (in Russian).
 

@@ -125,6 +125,6 @@
     <string name="notice_done">Готово</string>
     <string name="about">Про програму</string>
     <string name="my_language">Моя мова</string>
-    <string name="their_language">Мова співрозмовника</string>
+    <string name="their_language">Співрозмовник</string>
     <string name="swap_languages">Поміняти мови місцями</string>
 </resources>
