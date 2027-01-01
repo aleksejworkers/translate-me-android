@@ -38,14 +38,17 @@ class Translator {
     return *shared;
   }
 
-  // The settings Firefox uses for these int8 models, except max-length-factor: with its 2.0 a one-word text is
-  // cut in the middle ("Hello" gave "Здравству").
+  // An empty shortlist path means a full-size model from scripts/convert-mt.py: it has no precomputed activation
+  // scales, and its caller splits the text into sentences. Otherwise these are the settings Firefox uses for its
+  // int8 models, except max-length-factor: with its 2.0 a one-word text is cut in the middle ("Hello" gave "Здравству").
   static std::string config(const std::string& model, const std::string& vocab, const std::string& shortlist) {
-    return "models: [" + model + "]\nvocabs: [" + vocab + ", " + vocab + "]\nshortlist: [" + shortlist +
-           ", false]\n"
-           "beam-size: 1\nnormalize: 1.0\nword-penalty: 0\nmax-length-break: 128\nmini-batch-words: 1024\n"
+    const bool full = shortlist.empty();
+    return "models: [" + model + "]\nvocabs: [" + vocab + ", " + vocab + "]\n" +
+           (full ? "gemm-precision: int8shiftAll\nssplit-mode: sentence\nmax-length-break: 256\nmini-batch-words: 2048\n"
+                 : "gemm-precision: int8shiftAlphaAll\nmax-length-break: 128\nmini-batch-words: 1024\nshortlist: [" + shortlist + ", false]\n") +
+           "beam-size: 1\nnormalize: 1.0\nword-penalty: 0\n"
            "workspace: 128\nmax-length-factor: 6.0\nskip-cost: true\ncpu-threads: 0\nquiet: true\n"
-           "quiet-translation: true\ngemm-precision: int8shiftAlphaAll\nalignment: soft\n";
+           "quiet-translation: true\nalignment: soft\n";
   }
 
   std::shared_ptr<marian::bergamot::TranslationModel> model_;

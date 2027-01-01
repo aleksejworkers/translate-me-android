@@ -30,7 +30,8 @@ void printMemory(const char* when) {
   std::cerr << "memory " << when << ": allocated " << static_cast<size_t>(info.uordblks) / 1000000 << " MB," << rss << "\n";
 }
 
-// All models live in one process, as in the app: "MODEL VOCAB SHORTLIST" may be repeated.
+// All models live in one process, as in the app: "MODEL VOCAB SHORTLIST" may be repeated, and
+// SHORTLIST is "" for a full-size model.
 // Then every line goes through them one after another, like Russian - English - German - English - Russian.
 int main(int argc, char** argv) {
   if (argc < 4 || argc % 3 != 1) {

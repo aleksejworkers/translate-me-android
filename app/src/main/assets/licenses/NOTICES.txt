@@ -12544,6 +12544,7 @@ Apache License 2.0. Its full text is above, under sherpa-onnx.
 
 Speech recognition: TinyASR models, GPL-3.0-or-later.
 Translation: Mozilla translation models, Mozilla Public License 2.0. Its text is above, under bergamot-translator.
+Translation between Russian and Ukrainian: opus-mt-tc-big-zle-zle by the Language Technology Research Group at the University of Helsinki (OPUS-MT), Apache License 2.0. Its text is above, under sherpa-onnx. Changed: compressed to 8 bits, one vocabulary for both sides.
 Voices, made with Piper:
 English: kristin, LibriVox recordings, public domain.
 Russian: denis, dataset CC0, trained from the rdh voice, CC0.

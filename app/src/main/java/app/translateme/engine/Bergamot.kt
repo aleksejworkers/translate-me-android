@@ -12,10 +12,10 @@ internal object MtNative {
     @JvmStatic external fun free(handle: Long)
 }
 
-/** One translation direction; [dir] holds model.bin, vocab.spm and lex.bin. */
+/** One model; [dir] holds model.bin, vocab.spm and, for the small models from Mozilla, lex.bin. */
 class Bergamot(dir: File) : Translator {
     private val handle = Handle(
-        MtNative.load(path(dir, "model.bin"), path(dir, "vocab.spm"), path(dir, "lex.bin")),
+        MtNative.load(path(dir, "model.bin"), path(dir, "vocab.spm"), if (File(dir, "lex.bin").exists()) path(dir, "lex.bin") else ByteArray(0)),
         MtNative::free,
     )
 

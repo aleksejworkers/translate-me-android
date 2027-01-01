@@ -30,6 +30,7 @@ import app.translateme.pipeline.ChainTest
 import app.translateme.pipeline.Conversation
 import app.translateme.pipeline.EngineSet
 import app.translateme.pipeline.Pivot
+import app.translateme.pipeline.RussianUkrainian
 import app.translateme.telegram.TelegramCalls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -77,8 +78,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             timed("asr ${asrModel(language)}") { TinyAsr(models.file("asr/${asrModel(language)}.tzf"), models.file("asr/silero_vad.onnx"), THREADS) }
         }
 
-        override fun translator(from: Language, to: Language): Translator =
-            if (from == Language.EN || to == Language.EN) direct(from, to) else Pivot(direct(from, Language.EN), direct(Language.EN, to))
+        override fun translator(from: Language, to: Language): Translator = when {
+            // One model for both directions.
+            from == Language.UK || to == Language.UK -> RussianUkrainian(direct(Language.RU, Language.UK), to)
+            from == Language.EN || to == Language.EN -> direct(from, to)
+            else -> Pivot(direct(from, Language.EN), direct(Language.EN, to))
+        }
 
         private fun direct(from: Language, to: Language) =
             translators.getOrPut(from.code + to.code) { timed("mt $from-$to") { Bergamot(models.file("mt/${from.code}${to.code}")) } }
@@ -88,7 +93,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         override fun keepOnly(peer: Language) {
             val languages = setOf(Language.RU, peer)
-            val codes = (languages + Language.EN).map { it.code }
+            // Only Ukrainian does without English in the middle.
+            val codes = (if (peer == Language.UK) languages else languages + Language.EN).map { it.code }
             recognizers.closeOthers { model -> languages.any { asrModel(it) == model } }
             translators.closeOthers { it.take(2) in codes && it.drop(2) in codes }
             voices.closeOthers { it in languages }

@@ -234,57 +234,21 @@
       "pack": "pl"
     },
     {
-      "path": "mt/enuk/model.bin",
-      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/model.enuk.intgemm.alphas.bin.gz",
-      "size": 22864374,
-      "sha256": "a832a434ce97764c285dd9f7c193d0c283b80a61bf93fbafdcb8a6bd02273e12",
+      "path": "mt/ruuk/model.bin",
+      "url": "https://github.com/aleksejworkers/translate-me-android/releases/download/voices-1/mt-ru-uk-model.bin.gz",
+      "size": 164508085,
+      "sha256": "dab086c7eb60ecef892883f0277554b576c9f5208a74ef8676b6d430db24d72c",
       "unpack": "gz",
-      "license": "MPL-2.0",
+      "license": "Apache-2.0",
       "pack": "uk"
     },
     {
-      "path": "mt/enuk/lex.bin",
-      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/lex.50.50.enuk.s2t.bin.gz",
-      "size": 1564122,
-      "sha256": "0c368488f43c5165c341b5112a02e42a1fabcc7bd0103d56262da025a9b3196f",
+      "path": "mt/ruuk/vocab.spm",
+      "url": "https://github.com/aleksejworkers/translate-me-android/releases/download/voices-1/mt-ru-uk-vocab.spm.gz",
+      "size": 480979,
+      "sha256": "ff521ac81d597043b5e67723580d577cea237591c327fc021e3dec52bb705042",
       "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "uk"
-    },
-    {
-      "path": "mt/enuk/vocab.spm",
-      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-uk/docmt-vocab_a2OVwdI-Sg-SBZ_0Joqb0w/exported/vocab.enuk.spm.gz",
-      "size": 436850,
-      "sha256": "3e8e291d2c09f9ef98bace26e8092269807bbdad69f367d9a11b5c7c2cc009bb",
-      "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "uk"
-    },
-    {
-      "path": "mt/uken/model.bin",
-      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/uk-en/spring-2024_WEPBsc-zQWSDn34b5KFscw/exported/model.uken.intgemm.alphas.bin.gz",
-      "size": 12677432,
-      "sha256": "7cbdd1d664b22e757320ba47f79c7f658d3a581383e1f73868fce83b3fcad3d1",
-      "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "uk"
-    },
-    {
-      "path": "mt/uken/lex.bin",
-      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/uk-en/spring-2024_WEPBsc-zQWSDn34b5KFscw/exported/lex.50.50.uken.s2t.bin.gz",
-      "size": 1790588,
-      "sha256": "86af22d2c43268f87fc5b5ba32485d25defceba5ed38195b27e6c25c44c07ab9",
-      "unpack": "gz",
-      "license": "MPL-2.0",
-      "pack": "uk"
-    },
-    {
-      "path": "mt/uken/vocab.spm",
-      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/uk-en/spring-2024_WEPBsc-zQWSDn34b5KFscw/exported/vocab.uken.spm.gz",
-      "size": 415266,
-      "sha256": "7dbbba94effd24a118ade251686c0cea991217c29123362b36f56ea5f2de6362",
-      "unpack": "gz",
-      "license": "MPL-2.0",
+      "license": "Apache-2.0",
       "pack": "uk"
     },
     {

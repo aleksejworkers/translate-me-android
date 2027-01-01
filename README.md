@@ -17,11 +17,11 @@ microphone or call → tinyasr (speech to text) → Bergamot (translation) → P
 ```
 
 - **[tinyasr](https://github.com/dkaraush/tinyasr)**: a new, compact speech recognition engine written in Rust. Its models are [published under Telegram's Hugging Face account](https://huggingface.co/TelegramMessenger/TinyASR). One 33 MB file covers Russian, English and Ukrainian.
-- **[Bergamot](https://github.com/niedev/bergamot-translator)** with Mozilla's models: the technology behind offline translation in Firefox.
+- **[Bergamot](https://github.com/niedev/bergamot-translator)** with Mozilla's models: the technology behind offline translation in Firefox. Between Russian and Ukrainian it runs a direct model from the University of Helsinki, [OPUS-MT](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-zle-zle).
 - **[Piper](https://github.com/k2-fsa/sherpa-onnx)** voices, run by sherpa-onnx.
 - **[TDLib](https://github.com/tdlib/td)** and **[NTgCalls](https://github.com/pytgcalls/ntgcalls)**: signing in to Telegram and the sound of the call.
 
-The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish and 59 MB for Ukrainian. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
+The models are downloaded once, about 130 MB for Russian and English plus about 104 MB each for German and Polish and 184 MB for Ukrainian. Every file is checked against a SHA-256 built into the app. After that, translation works offline; a call itself needs the internet, of course.
 
 ## Status
 
@@ -37,7 +37,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 |---|---|
 | Calls that go on with the screen off; the Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
 | Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
-| Quality of Ukrainian, translated through English | Real models under QEMU; synthetic speech: 12% of words wrong in 13 phrases, numbers written as digits counted as wrong |
+| The new direct Ukrainian model: speed, memory, quality | The same engine on a computer, 83 phrases compared by eye with the translation through English; a few phrases under QEMU |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
@@ -49,7 +49,7 @@ The models are downloaded once, about 130 MB for Russian and English plus about 
 
 - On the phone above, translating a phrase from Russian to English took 57–175 ms and recognition about 0.5 s. A voice takes about 3 s to load the first time.
 - Of 26 everyday Russian phrases, 21 were translated well into English and 5 were not. For example, "перенести запись" (move the appointment) became "move the recording". The app can translate a phrase back, so you can see what the other person will understand.
-- Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense. The Ukrainian "вільний запис" (also a free slot) became "a free record".
+- Going through English loses meaning: the Polish "wolny termin" (a free slot) came out in Russian as "a free date", in the romantic sense. Ukrainian had the same problem, so now it is translated directly.
 - The recognizer often gets the hour wrong in times spoken as words ("quarter to five"). The app marks such phrases.
 - In the first call the engines were loading during the conversation, which added pauses of up to 3 s. They now load while the phone rings; this has not been tried in a real call yet.
 - For German or Polish four translation models are loaded at once: about 400 MB of memory, 510 MB at the peak, measured under QEMU.
