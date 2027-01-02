@@ -8,7 +8,7 @@ The use case that started it: a Russian speaker has to call an English-speaking 
 
 It translates phrase by phrase: you speak, the app translates, the other side hears a synthesized voice. It is not simultaneous interpreting.
 
-> **Early stage.** The offline translator works on a real phone, and a real 7-minute conversation over Telegram went well. The delay has not been measured in full. The first release is [0.1.0](https://github.com/aleksejworkers/translate-me-android/releases/tag/v0.1.0); every pair in it includes Russian.
+> **Early stage.** The offline translator works on a real phone, and a real 7-minute conversation over Telegram went well. The delay has not been measured in full. The app is on the [releases page](https://github.com/aleksejworkers/translate-me-android/releases/latest).
 
 ## How it works
 
@@ -33,6 +33,7 @@ The models are downloaded once and only for the chosen pair: from 120 MB (Ukrain
 - Hryvnias and dollars are translated correctly into English and from Ukrainian into Russian
 - Choosing your own language: a translation and a call with Ukrainian as the owner's language and Russian on the other side. Other new pairs are not tried yet
 - The new look of the app, in the dark theme
+- In a call with the other phone nearby the app no longer translates the echo of its own voice
 - German, Polish and Ukrainian load and speak on the phone; how good the translation is has not been checked with native speakers
 
 **Implemented, not yet confirmed on a phone or in real use**
@@ -43,7 +44,6 @@ The models are downloaded once and only for the chosen pair: from 120 MB (Ukrain
 | Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
 | Pairs without Russian (not in 0.1.0) | Unit tests, the screen under Robolectric, phrases on a computer for some of the pairs |
 | The menu in Ukrainian, German and Polish | The screen under Robolectric; not proofread by native speakers |
-| Leaving out the echo of the app's own voice when the other phone is nearby | Unit tests, a simulated room: about 8 of 10 echoes found, no mistake in 600 samples of other speech |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
