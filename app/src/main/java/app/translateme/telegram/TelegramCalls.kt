@@ -61,7 +61,7 @@ class TelegramCalls(
             val conversation = Conversation(
                 ui, engineContext, engines,
                 microphone = { from -> if (from == peer) media.incoming else microphone() },
-                play = { pcm, voice -> if (voice == peer) media.say(pcm) else speaker.play(pcm) },
+                play = { pcm, voice -> if (voice == peer) media.say(pcm) else media.aloud(pcm, speaker::play) },
                 log,
                 me,
                 peer,

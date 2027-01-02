@@ -70,7 +70,7 @@
     <string name="problem_engine">Tłumaczenie się nie udało. Spróbuj ponownie. Jeśli to się powtórzy, otwórz menu i udostępnij dziennik.</string>
     <string name="microphone_refused">Aby tłumaczyć mowę, zezwól na dostęp do mikrofonu. Tekst jest tłumaczony także bez niego.</string>
     <string name="open_settings">Otwórz ustawienia</string>
-    <string name="doubt_time">Sprawdź godzinę: mogła zostać źle rozpoznana. Pewniej jest podawać cyfry: „dziesiąta trzydzieści”.</string>
+    <string name="doubt_time">Dopytaj o godzinę: mogła zostać źle rozpoznana.</string>
     <string name="doubt_number">Sprawdź liczby: w tłumaczeniu są inne niż w oryginale.</string>
     <string name="telegram_call">Rozmowa</string>
     <string name="tg_key_intro">Aplikacja będzie dzwonić w twoim imieniu przez Telegram. Potrzebuje do tego bezpłatnego klucza: otwórz my.telegram.org, zaloguj się numerem telefonu, wybierz „API development tools” i utwórz aplikację. Klucz pozostanie na tym telefonie. Nikomu go nie wysyłaj.</string>

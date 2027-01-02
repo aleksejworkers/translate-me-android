@@ -85,6 +85,7 @@ import app.translateme.pipeline.Doubt
 import app.translateme.pipeline.Phase
 import app.translateme.pipeline.Problem
 import app.translateme.pipeline.Turn
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -147,20 +148,25 @@ internal fun Turns(state: ConversationState, conversation: Conversation, onEdit:
     val draft = state.draft.isNotEmpty() && state.speaker != null
     LaunchedEffect(state.turns.size, draft) {
         opened = null
-        val count = state.turns.size + if (draft) 1 else 0
-        if (count > 0) list.animateScrollToItem(count - 1)
+        if (state.turns.isEmpty()) return@LaunchedEffect
+        list.animateScrollToItem(0)
+        // A long text is read from its beginning.
+        val newest = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == 0 } ?: return@LaunchedEffect
+        val hidden = newest.size - list.layoutInfo.viewportSize.height
+        if (hidden > 0 && !draft) list.animateScrollToItem(0, hidden)
     }
     if (state.turns.isEmpty() && !draft) {
         LazyColumn(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) { item { Column(verticalArrangement = Arrangement.spacedBy(20.dp)) { empty() } } }
         return
     }
-    LazyColumn(modifier.fillMaxWidth().fadingTop(), list, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom), contentPadding = PaddingValues(top = 20.dp)) {
-        items(state.turns, key = Turn::id) { turn ->
+    // Reversed: the newest turn stays above the buttons when it grows or when the room gets smaller.
+    LazyColumn(modifier.fillMaxWidth().fadingTop(), list, reverseLayout = true, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom), contentPadding = PaddingValues(top = 20.dp)) {
+        // Not final yet, hence only an outline of colour.
+        if (draft) item { Draft(state.draft, state.speaker == state.me) }
+        items(state.turns.asReversed(), key = Turn::id) { turn ->
             val last = turn.id == state.turns.last().id && !draft
             TurnBubble(turn, turn.from == state.me, last, last || opened == turn.id, { opened = if (opened == turn.id) null else turn.id }, conversation, onEdit)
         }
-        // Not final yet, hence only an outline of colour.
-        if (draft) item { Draft(state.draft, state.speaker == state.me) }
     }
 }
 
@@ -201,7 +207,8 @@ private fun TurnBubble(turn: Turn, mine: Boolean, last: Boolean, open: Boolean, 
             Text("${turn.from.label} → ${turn.to.label}", color = content.copy(alpha = 0.75f), style = type.labelSmall)
             SelectionContainer { Text(turn.translated, color = content, style = if (last) type.headlineMedium else type.titleLarge) }
             Text(turn.original, color = content.copy(alpha = 0.8f), style = type.bodyMedium)
-            turn.doubt?.let {
+            // Said once: under every older turn the hint about the time only takes room.
+            turn.doubt?.takeIf { open || it == Doubt.NUMBER }?.let {
                 val text = when (it) {
                     Doubt.SPOKEN_TIME -> R.string.doubt_time
                     Doubt.NUMBER -> R.string.doubt_number
@@ -241,6 +248,14 @@ internal fun Progress(state: ConversationState, conversation: Conversation, onCa
 
 @Composable
 internal fun ProblemText(state: ConversationState) {
+    var over by remember(state.problem) { mutableStateOf(false) }
+    // Nobody spoke: nothing is broken, and on a call listening simply goes on.
+    LaunchedEffect(state.problem) {
+        if (state.problem != Problem.NO_SPEECH) return@LaunchedEffect
+        delay(6_000)
+        over = true
+    }
+    if (over) return
     val problem = when (state.problem) {
         null -> return
         Problem.NO_SPEECH -> R.string.problem_no_speech

@@ -27,16 +27,17 @@ import kotlin.math.abs
 /** The sound of a Telegram call through NTgCalls: raw frames of 10 ms both ways. */
 class NtgMedia(private val log: (String, Throwable?) -> Unit) : CallMedia {
     private val calls = NTgCalls()
+    private val ownVoice = OwnVoice()
     // What is said while the phone speaks waits here. Half a minute is more than any single translation takes.
-    private val heard = Channel<FloatArray>(300, BufferOverflow.DROP_OLDEST)
+    private val heard = Channel<Pair<Int, FloatArray>>(300, BufferOverflow.DROP_OLDEST)
     // Not receiveAsFlow(): cancelling one turn would close the channel. No extra buffer: it would be lost with the turn.
-    override val incoming: Flow<FloatArray> = flow { for (chunk in heard) emit(chunk) }.buffer(Channel.RENDEZVOUS)
+    override val incoming: Flow<FloatArray> = flow { for ((number, chunk) in heard) if (!ownVoice.isEcho(number)) emit(chunk) }.buffer(Channel.RENDEZVOUS)
 
     private val outgoing = OutgoingSound(SEND_RATE / 100)
-    private val chunks = Chunks(HEAR_RATE / 10) { chunk ->
+    private val chunks = Chunks(OwnVoice.CHUNK) { chunk ->
         heardChunks++
         peak = maxOf(peak, chunk.maxOf { abs(it) })
-        heard.trySend(chunk)
+        heard.trySend(ownVoice.heard(chunk) to chunk)
     }
     @Volatile private var heardChunks = 0
     @Volatile private var peak = 0f
@@ -68,14 +69,16 @@ class NtgMedia(private val log: (String, Throwable?) -> Unit) : CallMedia {
         if (open) runCatching { calls.sendSignalingData(CALL, data) }.onFailure { log("signal rejected", it) }
     }
 
-    override suspend fun say(pcm: Pcm) = outgoing.say(pcm.resampled(SEND_RATE))
+    override suspend fun say(pcm: Pcm) = ownVoice.playing(OwnVoice.Kind.INTO_CALL, pcm) { outgoing.say(pcm.resampled(SEND_RATE)) }
+
+    override suspend fun aloud(pcm: Pcm, play: suspend (Pcm) -> Unit) = ownVoice.playing(OwnVoice.Kind.ALOUD, pcm) { play(pcm) }
 
     override fun close() {
         heard.close()
         outgoing.close()
         if (!open) return
         open = false
-        log("heard %.1fs, peak %.2f".format(heardChunks / 10f, peak), null)
+        log("heard %.1fs, peak %.2f, own voice left out %.1fs".format(heardChunks / 10f, peak, ownVoice.droppedChunks / 10f), null)
         runCatching { calls.stop(CALL) }.onFailure { log("stop failed", it) }
     }
 

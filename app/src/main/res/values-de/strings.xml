@@ -70,7 +70,7 @@
     <string name="problem_engine">Die Übersetzung ist fehlgeschlagen. Versuchen Sie es erneut. Wenn es wieder passiert, öffnen Sie das Menü und teilen Sie das Protokoll.</string>
     <string name="microphone_refused">Um Gesprochenes zu übersetzen, erlauben Sie das Mikrofon. Text wird auch ohne es übersetzt.</string>
     <string name="open_settings">Einstellungen öffnen</string>
-    <string name="doubt_time">Prüfen Sie die Uhrzeit: Sie wurde vielleicht falsch verstanden. Sicherer sind Ziffern: „zehn Uhr dreißig“.</string>
+    <string name="doubt_time">Fragen Sie bei der Uhrzeit nach: Sie könnte falsch verstanden worden sein.</string>
     <string name="doubt_number">Prüfen Sie die Zahlen: In der Übersetzung sind sie anders als im Original.</string>
     <string name="telegram_call">Anruf</string>
     <string name="tg_key_intro">Die App ruft in Ihrem Namen über Telegram an. Dafür braucht sie einen kostenlosen Schlüssel: Öffnen Sie my.telegram.org, melden Sie sich mit Ihrer Telefonnummer an, wählen Sie „API development tools“ und legen Sie eine Anwendung an. Der Schlüssel bleibt auf diesem Telefon. Geben Sie ihn niemandem.</string>

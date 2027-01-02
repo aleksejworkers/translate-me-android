@@ -14,6 +14,9 @@ Speech is recognized, translated and spoken on this phone. The internet is neede
 # Do not rely on it alone
 Translation makes mistakes, also in times, numbers and names. With a doctor, a lawyer or in an emergency, ask for a human interpreter or have the important things repeated.
 
+# Who made it
+Made by AP build studio.
+
 # Licences
 Free software under GPL-3.0 or later, without any warranty. You may use, change and share it on the terms of this licence. The source code is on the release page of the app on GitHub.
 

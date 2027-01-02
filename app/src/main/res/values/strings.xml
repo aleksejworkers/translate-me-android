@@ -73,7 +73,7 @@
     <string name="problem_engine">The translation failed. Try again. If it repeats, open the menu and share the log.</string>
     <string name="microphone_refused">To translate speech, allow the microphone. Typed text works without it.</string>
     <string name="open_settings">Open settings</string>
-    <string name="doubt_time">Check the time: it may have been misheard. Saying it in digits is safer: “ten thirty”.</string>
+    <string name="doubt_time">Check the time: it may have been misheard.</string>
     <string name="doubt_number">Check the numbers: the translation differs from the original.</string>
     <string name="telegram_call">Call</string>
     <string name="tg_key_intro">The app will call through Telegram on your behalf. It needs a free key: open my.telegram.org, sign in with your phone number, choose “API development tools” and create an application. The key stays on this phone. Never send it to anyone.</string>

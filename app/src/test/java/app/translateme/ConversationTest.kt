@@ -16,6 +16,7 @@ import app.translateme.pipeline.MicrophoneException
 import app.translateme.pipeline.Phase
 import app.translateme.pipeline.Problem
 import app.translateme.pipeline.clearQuestion
+import app.translateme.pipeline.clockAnswer
 import app.translateme.pipeline.languageOf
 import app.translateme.pipeline.loudnessOf
 import app.translateme.pipeline.sentences
@@ -114,6 +115,22 @@ class ConversationTest {
         advanceUntilIdle()
         assertEquals(0f, talk.loudness.value)
         assertEquals(0f, loudnessOf(FloatArray(10)))
+    }
+
+    @Test fun `people ask for the time in two ways`() {
+        assertEquals("Котра година?", clearQuestion("Яка година?", Language.UK))
+        assertEquals("Скажіть, котра зараз година?", clearQuestion("Скажіть, яка зараз година?", Language.UK))
+        assertEquals("Который час?", clearQuestion("Какой час?", Language.RU))
+        assertEquals("Какой часовой пояс?", clearQuestion("Какой часовой пояс?", Language.RU))
+    }
+
+    @Test fun `four digits are a time only after a question about it`() {
+        assertEquals("0:20.", clockAnswer("0020.", "Яка година?"))
+        assertEquals("14:30", clockAnswer("14 30", "What time is it?"))
+        assertEquals("0020.", clockAnswer("0020.", "Який код?"))
+        assertEquals("0020.", clockAnswer("0020.", null))
+        assertEquals("2500 гривень", clockAnswer("2500 гривень", "О котрій годині?"))
+        assertEquals("Это 7799.", clockAnswer("Это 7799.", "Который час?"))
     }
 
     @Test fun `done button ends the turn and keeps the words`() = runTest {

@@ -255,10 +255,11 @@ class Conversation(
     }
 
     private suspend fun translateTurn(text: String, from: Language, spoken: Boolean) {
-        mutable.update { it.copy(phase = Phase.TRANSLATING, speaker = from, draft = text) }
+        mutable.update { it.copy(phase = Phase.TRANSLATING, speaker = from, draft = text, problem = null) }
+        val question = state.value.turns.lastOrNull { it.from != from }?.original
         val to = otherThan(from)
         val start = System.nanoTime()
-        val (source, translated) = withContext(engineContext) { translated(text, from, to) }
+        val (source, translated) = withContext(engineContext) { translated(clockAnswer(text, question), from, to) }
         // Sizes only: what people say must not get into the log.
         log("$from-$to ${text.length} chars translated in ${(System.nanoTime() - start) / 1_000_000}ms", null)
         val doubt = when {

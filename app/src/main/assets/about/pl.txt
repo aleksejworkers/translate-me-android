@@ -14,6 +14,9 @@ Mowa jest rozpoznawana, tłumaczona i odczytywana na tym telefonie. Internet jes
 # Nie polegaj wyłącznie na nim
 Tłumaczenie zawiera błędy, także w godzinach, liczbach i imionach. U lekarza, u prawnika i w nagłym wypadku poproś o pomoc tłumacza lub o powtórzenie ważnych informacji.
 
+# Kto to zrobił
+Wykonanie: AP build studio.
+
 # Licencje
 Wolne oprogramowanie na licencji GPL-3.0 lub nowszej, bez żadnej gwarancji. Można go używać, zmieniać je i przekazywać na warunkach tej licencji. Kod źródłowy znajduje się na stronie wydania aplikacji w GitHubie.
 

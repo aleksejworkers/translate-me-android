@@ -31,6 +31,8 @@ The models are downloaded once and only for the chosen pair: from 120 MB (Ukrain
 - A call goes on while the app is in the background: phrases were translated with the app minimized
 - A Telegram call with Ukrainian: phrases are translated both ways, the voice starts about 1–2 s after the phrase
 - Hryvnias and dollars are translated correctly into English and from Ukrainian into Russian
+- Choosing your own language: a translation and a call with Ukrainian as the owner's language and Russian on the other side. Other new pairs are not tried yet
+- The new look of the app, in the dark theme
 - German, Polish and Ukrainian load and speak on the phone; how good the translation is has not been checked with native speakers
 
 **Implemented, not yet confirmed on a phone or in real use**
@@ -39,9 +41,9 @@ The models are downloaded once and only for the chosen pair: from 120 MB (Ukrain
 |---|---|
 | Calls that go on with the screen off; the Speak and Hang up buttons in the notification | The service, its buttons and its shutdown under Robolectric (simulated Android 15) |
 | Quality of German and Polish, translated through English | Real models under QEMU; synthetic speech: 6 of 8 test phrases recognized correctly in each language |
-| Choosing your own language: any pair of English, German, Polish, Russian and Ukrainian (not in 0.1.0) | Unit tests, the screen under Robolectric, phrases on a computer for some of the pairs |
+| Pairs without Russian (not in 0.1.0) | Unit tests, the screen under Robolectric, phrases on a computer for some of the pairs |
 | The menu in Ukrainian, German and Polish | The screen under Robolectric; not proofread by native speakers |
-| The new look of the app: two colours for two people, large translation, voice level on the button | Screens under Robolectric in light and dark themes and with large text |
+| Leaving out the echo of the app's own voice when the other phone is nearby | Unit tests, a simulated room: about 8 of 10 echoes found, no mistake in 600 samples of other speech |
 | Spoken times and numbers turned into digits before translation | Unit tests, real models under QEMU |
 
 **Experiment**
@@ -135,7 +137,7 @@ Before sending a pull request, run `./gradlew testDebugUnitTest lintDebug`. Clou
 
 ## Author
 
-Created and maintained by [@aleksejworkers](https://github.com/aleksejworkers). The best way to get in touch is a GitHub issue. The code is written with [Claude Code](https://claude.com/claude-code), directed and tested on the phone by the author.
+Made by **AP build studio**, maintained by [@aleksejworkers](https://github.com/aleksejworkers). The best way to get in touch is a GitHub issue. The code is written with [Claude Code](https://claude.com/claude-code), directed and tested on the phone by the author.
 
 ## License
 

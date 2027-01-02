@@ -14,6 +14,9 @@ Gesprochenes wird auf diesem Telefon erkannt, übersetzt und vorgelesen. Das Int
 # Verlassen Sie sich nicht allein darauf
 Die Übersetzung macht Fehler, auch bei Uhrzeiten, Zahlen und Namen. Bitten Sie beim Arzt, beim Anwalt oder im Notfall um einen menschlichen Dolmetscher oder lassen Sie sich Wichtiges wiederholen.
 
+# Wer dahintersteht
+Entwickelt von AP build studio.
+
 # Lizenzen
 Freie Software unter GPL-3.0 oder neuer, ohne jede Gewährleistung. Sie dürfen sie zu den Bedingungen dieser Lizenz benutzen, ändern und weitergeben. Der Quellcode liegt auf der Release-Seite der App auf GitHub.
 

@@ -1,0 +1,17 @@
+Talk to a person whose language you do not know: face to face or in a Telegram call.
+
+• Speak or type, the app translates and says it aloud
+• In a Telegram call the other person hears the translation and installs nothing
+• Any pair of English, German, Polish, Russian and Ukrainian
+• Speech is recognized, translated and spoken on your phone, translation works without the internet
+• No ads, no analytics, no account of ours
+
+What to know
+• The models are downloaded once: 120 to 245 MB for a pair
+• It translates phrase by phrase, with a pause
+• Calls need the internet, a Telegram account and your own free key from my.telegram.org; only outgoing calls
+• It makes mistakes, also in times, numbers and names. With a doctor, a lawyer or in an emergency ask for a human interpreter
+
+This is an independent app, not made by Telegram. Free software, GPL-3.0 or later.
+
+Made by AP build studio

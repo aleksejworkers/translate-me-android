@@ -40,10 +40,30 @@ private val askingTheTimeInUkrainian = Regex("скільки(\\s+зараз)?\\s
 /** "Сколько времени?" became "How long?". Questions that go on, like "сколько времени это займёт", are translated well. */
 fun clearQuestion(text: String, language: Language): String =
     when (language) {
-        Language.RU -> askingTheTime.replace(text) { it.value.first() like "который час" }
-        Language.UK -> askingTheTimeInUkrainian.replace(text) { it.value.first() like "котра година" }
+        Language.RU -> askingTheTimeWrongly.getValue(language).replace(askingTheTime.replace(text) { it.value.first() like "который час" }) { it.value.first() like "который" }
+        Language.UK -> askingTheTimeWrongly.getValue(language).replace(askingTheTimeInUkrainian.replace(text) { it.value.first() like "котра година" }) { it.value.first() like "котра" }
         else -> text
     }
+
+private val askingTheTimeWrongly = mapOf(
+    // People say it both ways, the models only know the first one.
+    Language.UK to Regex("яка(?=(\\s+зараз)?\\s+година(?!\\p{L}))", RegexOption.IGNORE_CASE),
+    Language.RU to Regex("какой(?=(\\s+сейчас)?\\s+час(?!\\p{L}))", RegexOption.IGNORE_CASE),
+)
+
+private val timeQuestion = Regex(
+    "котор(ый|ом)( сейчас)? час|сколько (сейчас )?врем|какой( сейчас)? час|во сколько|(котра|яка|котрій)( зараз)? годин|скільки (зараз )?часу" +
+        "|what time|wie ?viel uhr|wie spät|która( jest| teraz)? godzin|o której",
+    RegexOption.IGNORE_CASE,
+)
+private val fourDigits = Regex("\\D*([01]\\d|2[0-3])\\s?([0-5]\\d)\\D*")
+
+/** "Ноль ноль двадцать" is recognized as 0020. It is a time only if the other side has just asked for it: it may be a code as well. */
+fun clockAnswer(text: String, question: String?): String {
+    if (question == null || !timeQuestion.containsMatchIn(question)) return text
+    val (hour, minute) = fourDigits.matchEntire(text)?.destructured ?: return text
+    return text.replace(Regex("\\d{2}\\s?\\d{2}"), "${hour.toInt()}:$minute")
+}
 
 private infix fun Char.like(phrase: String) = if (isUpperCase()) phrase.replaceFirstChar(Char::uppercase) else phrase
 

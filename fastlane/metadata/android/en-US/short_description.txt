@@ -1,0 +1,1 @@
+Speech translator that works on the phone and in Telegram calls

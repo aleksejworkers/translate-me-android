@@ -32,6 +32,9 @@ interface CallMedia {
 
     /** Speaks into the call and returns when everything has been sent. */
     suspend fun say(pcm: Pcm)
+
+    /** Plays on this phone; the other one may hear it and send it back. */
+    suspend fun aloud(pcm: Pcm, play: suspend (Pcm) -> Unit) = play(pcm)
     fun close()
 }
 
