@@ -33,6 +33,7 @@ The models are downloaded once and only for the chosen pair: from 120 MB (Ukrain
 - Hryvnias and dollars are translated correctly into English and from Ukrainian into Russian
 - Choosing your own language: a translation and a call with Ukrainian as the owner's language and Russian on the other side. Other new pairs are not tried yet
 - The new look of the app, in the dark theme
+- Signing in to calls with only a number and a code
 - In a call with the other phone nearby the app no longer translates the echo of its own voice
 - German, Polish and Ukrainian load and speak on the phone; how good the translation is has not been checked with native speakers
 
@@ -67,7 +68,7 @@ These are small samples made by hand, not a benchmark.
 - Speech, text and translations are not sent to any translation service. The app has no analytics and no server of its own.
 - Conversations are kept in memory only. The app log holds timings and errors, never what was said.
 - In a call, sound goes through Telegram as in any Telegram call.
-- Telegram calls need your own `api_id` from [my.telegram.org](https://my.telegram.org). It is stored only on the phone. Telegram [watches accounts that use unofficial clients](https://core.telegram.org/api/obtaining_api_id), so keep that in mind before signing in.
+- Calls need a Telegram account: you sign in with your number and a code. If you build the app yourself, it asks for your own `api_id` from [my.telegram.org](https://my.telegram.org). Telegram [watches accounts that use unofficial clients](https://core.telegram.org/api/obtaining_api_id), so keep that in mind before signing in.
 
 This project is not affiliated with Telegram.
 
@@ -125,7 +126,7 @@ On a GitHub runner the native part takes about 45 minutes the first time and is 
 1. Test Telegram calls with more people and phones, measure the delay and fix what comes up.
 2. Shorten the pause between a phrase and its translation in calls, and test long calls in the background.
 3. Have native speakers check German, Polish and Ukrainian; add ready translations for common phrases the models get wrong.
-4. Check the new language pairs on a phone and release 0.2.0; translate the main documents into English.
+4. Check the remaining language pairs on a phone; translate the main documents into English.
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md) (in Russian).
 

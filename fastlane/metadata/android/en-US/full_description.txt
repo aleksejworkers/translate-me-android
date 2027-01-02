@@ -9,7 +9,7 @@ Talk to a person whose language you do not know: face to face or in a Telegram c
 What to know
 • The models are downloaded once: 120 to 245 MB for a pair
 • It translates phrase by phrase, with a pause
-• Calls need the internet, a Telegram account and your own free key from my.telegram.org; only outgoing calls
+• Calls need the internet and a Telegram account: sign in with your number and a code; only outgoing calls
 • It makes mistakes, also in times, numbers and names. With a doctor, a lawyer or in an emergency ask for a human interpreter
 
 This is an independent app, not made by Telegram. Free software, GPL-3.0 or later.
