@@ -23,7 +23,10 @@ data class AccountState(
     val contacts: List<Contact> = emptyList(),
 )
 
-data class ApiKey(val id: Int, val hash: String)
+data class ApiKey(val id: Int, val hash: String) {
+    /** Must not get into the log by accident. */
+    override fun toString() = "ApiKey"
+}
 
 /** The key a user got at my.telegram.org for themselves; it stays on the phone. */
 interface KeyStore {
@@ -48,8 +51,12 @@ class TelegramAccount(
 
     val hasBuiltInKey get() = builtIn != null
 
+    private val mutableOwnKey = MutableStateFlow(keys.key != null)
+    /** Whether the user entered a key of their own. */
+    val ownKey: StateFlow<Boolean> = mutableOwnKey
+
     /** The user wants to enter a key although there is one. */
-    private var askKey = false
+    @Volatile private var askKey = false
 
     fun start() = td.start { update ->
         when (update.type) {
@@ -58,27 +65,32 @@ class TelegramAccount(
         }
     }
 
-    fun setKey(id: String, hash: String) {
+    /** Also works later, from the menu. Returns false if this cannot be a key. */
+    fun setKey(id: String, hash: String): Boolean {
         val number = id.trim().toIntOrNull()
         if (number == null || !hash.trim().matches(Regex("[0-9a-fA-F]{32}"))) {
             mutable.update { it.copy(error = BAD_KEY) }
-            return
+            return false
         }
-        keys.key = ApiKey(number, hash.trim())
-        askKey = false
-        initialize()
+        use(ApiKey(number, hash.trim()))
+        return true
     }
 
-    fun useBuiltInKey() {
-        keys.key = null
+    fun useBuiltInKey() = use(null)
+
+    private fun use(own: ApiKey?) {
+        keys.key = own
+        mutableOwnKey.value = own != null
         askKey = false
-        initialize()
+        // TDLib takes a key only at its start.
+        if (mutable.value.step == LoginStep.KEY) initialize() else submit(td("close"))
     }
 
     /** Back to the first step, for example after a typo in the key. */
     fun changeKey() {
         askKey = true
         keys.key = null
+        mutableOwnKey.value = false
         submit(td("close"))
     }
 

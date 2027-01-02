@@ -88,6 +88,12 @@
     <string name="tg_password">Пароль</string>
     <string name="tg_unsupported">Telegram просить крок, якого застосунок поки не вміє: %1$s</string>
     <string name="tg_intro">Застосунок телефонує через Telegram від вашого імені. Це незалежний застосунок, його робить не Telegram. Знадобляться ваш номер і код, який надішле Telegram.</string>
+    <string name="tg_key_menu">Свій ключ Telegram</string>
+    <string name="tg_key_menu_note">Зазвичай не потрібен</string>
+    <string name="tg_key_now_app">Зараз дзвінки йдуть через ключ застосунку.</string>
+    <string name="tg_key_now_own">Зараз дзвінки йдуть через ваш ключ.</string>
+    <string name="tg_key_now_none">Ключ не задано.</string>
+    <string name="tg_key_menu_intro">Запасний варіант: якщо Telegram обмежить ключ застосунку, уведіть свій, він безкоштовний. Після заміни, можливо, доведеться увійти знову. Під час дзвінка ключ змінити не можна.</string>
     <string name="tg_built_in_key">Використати ключ застосунку</string>
     <string name="tg_open_telegram">Відкрити Telegram</string>
     <string name="tg_resend">Надіслати код ще раз</string>

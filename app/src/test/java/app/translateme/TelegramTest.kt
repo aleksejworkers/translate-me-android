@@ -7,6 +7,7 @@ import app.translateme.telegram.CallEnd
 import app.translateme.telegram.CallMedia
 import app.translateme.telegram.CallPhase
 import app.translateme.telegram.Chunks
+import app.translateme.telegram.BuiltInKey
 import app.translateme.telegram.KeyStore
 import app.translateme.telegram.LoginStep
 import app.translateme.telegram.NtgMedia
@@ -229,7 +230,28 @@ class TelegramTest {
         await("no stored key") { keys.key == null && account.state.value.step == LoginStep.KEY }
         account.useBuiltInKey()
         assertEquals(77, fake.next("setTdlibParameters").getInt("api_id"))
-        assertFalse("the key in the log", logged.contains("ffff"))
+        assertFalse(account.ownKey.value)
+
+        // From the menu, when already past the first step: TDLib has to start again.
+        fake.answer = { if (it.type == "getContacts") td("users", "user_ids" to JSONArray()) else null }
+        fake.authorization(td("authorizationStateReady"))
+        at(LoginStep.READY)
+        assertFalse(account.setKey("abc", "1"))
+        fake.requests.clear()
+        assertTrue(account.setKey("456", "1".repeat(32)))
+        fake.next("close")
+        fake.authorization(td("authorizationStateWaitTdlibParameters"))
+        assertEquals(456, fake.next("setTdlibParameters").getInt("api_id"))
+        assertTrue(account.ownKey.value)
+        assertFalse("the key in the log", Regex("ffff|1111").containsMatchIn(logged))
+        assertEquals("ApiKey", "${keys.key}")
+    }
+
+    @Test fun `the built-in key is unpacked`() {
+        val bytes = byteArrayOf(0, 1, 0xE2.toByte(), 0x40) + ByteArray(16) { (it * 17).toByte() }
+        val key = BuiltInKey.unpack(bytes)
+        assertEquals(123456, key.id)
+        assertEquals("00112233445566778899aabbccddeeff", key.hash)
     }
 
     @Test fun `speech is cut into frames and silence fills the gaps`() = runTest(UnconfinedTestDispatcher()) {

@@ -43,7 +43,7 @@ class TelegramCalls(
 
     val account = TelegramAccount(
         scope, td, StoredKey(context), File(context.filesDir, "telegram").path, "${Build.MANUFACTURER} ${Build.MODEL}", BuildConfig.VERSION_NAME,
-        builtIn = ApiKey(BuildConfig.TELEGRAM_API_ID, BuildConfig.TELEGRAM_API_HASH).takeIf { it.hash.isNotEmpty() },
+        builtIn = BuiltInKey.load(),
         onCallUpdate = { mutable.value?.call?.onUpdate(it) }, log = log,
     )
 

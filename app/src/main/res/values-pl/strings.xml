@@ -88,6 +88,12 @@
     <string name="tg_password">Hasło</string>
     <string name="tg_unsupported">Telegram wymaga kroku, którego aplikacja jeszcze nie obsługuje: %1$s</string>
     <string name="tg_intro">Aplikacja dzwoni przez Telegram w twoim imieniu. Jest niezależna, nie tworzy jej Telegram. Potrzebny będzie twój numer i kod, który wyśle Telegram.</string>
+    <string name="tg_key_menu">Własny klucz Telegrama</string>
+    <string name="tg_key_menu_note">Zwykle niepotrzebny</string>
+    <string name="tg_key_now_app">Połączenia używają teraz klucza aplikacji.</string>
+    <string name="tg_key_now_own">Połączenia używają teraz twojego klucza.</string>
+    <string name="tg_key_now_none">Nie ustawiono klucza.</string>
+    <string name="tg_key_menu_intro">Na wszelki wypadek: jeśli Telegram ograniczy klucz aplikacji, wpisz własny, jest bezpłatny. Po zmianie może być konieczne ponowne logowanie. Podczas rozmowy nie można zmienić klucza.</string>
     <string name="tg_built_in_key">Użyj klucza aplikacji</string>
     <string name="tg_open_telegram">Otwórz Telegram</string>
     <string name="tg_resend">Wyślij kod ponownie</string>

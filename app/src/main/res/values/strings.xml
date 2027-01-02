@@ -91,6 +91,12 @@
     <string name="tg_password">Password</string>
     <string name="tg_unsupported">Telegram asks for a step the app does not support yet: %1$s</string>
     <string name="tg_intro">The app calls through Telegram on your behalf. It is an independent app, not made by Telegram. You need your number and the code that Telegram sends.</string>
+    <string name="tg_key_menu">My own Telegram key</string>
+    <string name="tg_key_menu_note">Normally not needed</string>
+    <string name="tg_key_now_app">Calls now use the key of the app.</string>
+    <string name="tg_key_now_own">Calls now use your own key.</string>
+    <string name="tg_key_now_none">No key is set.</string>
+    <string name="tg_key_menu_intro">A spare way: if Telegram ever limits the key of the app, enter your own free one. After the change you may have to sign in again. During a call the key cannot be changed.</string>
     <string name="tg_built_in_key">Use the key of the app</string>
     <string name="tg_open_telegram">Open Telegram</string>
     <string name="tg_resend">Send the code again</string>

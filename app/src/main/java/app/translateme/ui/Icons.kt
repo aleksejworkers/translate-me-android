@@ -29,6 +29,7 @@ object Icons {
     val Share = icon("M12 15V4 M7.5 8L12 3.5 16.5 8 M5 13v5.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V13")
     val Info = icon("M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17Z M12 11v5 M12 7.8v.01")
     val Search = icon("M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13Z M15.5 15.5L20 20")
+    val Key = icon("M8 11.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 0 0 0-9Z M11.2 12.8L20 4 M16.5 7.5l3 3")
     val Pulse = icon("M3.5 12h4L10 6l4 12 2.5-6h4")
 
     // Icon() replaces the colour with its tint.

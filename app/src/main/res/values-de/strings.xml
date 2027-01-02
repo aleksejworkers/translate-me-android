@@ -88,6 +88,12 @@
     <string name="tg_password">Passwort</string>
     <string name="tg_unsupported">Telegram verlangt einen Schritt, den die App noch nicht kann: %1$s</string>
     <string name="tg_intro">Die App ruft über Telegram in Ihrem Namen an. Sie ist unabhängig und stammt nicht von Telegram. Sie brauchen Ihre Nummer und den Code, den Telegram schickt.</string>
+    <string name="tg_key_menu">Eigener Telegram-Schlüssel</string>
+    <string name="tg_key_menu_note">Normalerweise nicht nötig</string>
+    <string name="tg_key_now_app">Anrufe nutzen jetzt den Schlüssel der App.</string>
+    <string name="tg_key_now_own">Anrufe nutzen jetzt Ihren Schlüssel.</string>
+    <string name="tg_key_now_none">Kein Schlüssel eingetragen.</string>
+    <string name="tg_key_menu_intro">Für den Notfall: Falls Telegram den Schlüssel der App einschränkt, geben Sie einen eigenen ein, er ist kostenlos. Danach müssen Sie sich eventuell neu anmelden. Während eines Anrufs geht das nicht.</string>
     <string name="tg_built_in_key">Schlüssel der App verwenden</string>
     <string name="tg_open_telegram">Telegram öffnen</string>
     <string name="tg_resend">Code erneut senden</string>

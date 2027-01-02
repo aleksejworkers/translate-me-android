@@ -85,11 +85,7 @@ internal fun Login(state: AccountState, account: TelegramAccount) {
             TextButton({ runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://my.telegram.org/apps"))) } }) {
                 Text(stringResource(R.string.tg_key_open))
             }
-            var id by remember { mutableStateOf("") }
-            var hash by remember { mutableStateOf("") }
-            Field(id, { id = it }, R.string.tg_api_id, KeyboardType.Number)
-            Field(hash, { hash = it }, R.string.tg_api_hash, KeyboardType.Ascii)
-            Next(id.isNotBlank() && hash.isNotBlank(), state) { account.setKey(id, hash) }
+            KeyFields(state, account::setKey)
             if (account.hasBuiltInKey) TextButton(account::useBuiltInKey) { Text(stringResource(R.string.tg_built_in_key)) }
         }
         LoginStep.PHONE -> {
@@ -118,6 +114,29 @@ internal fun Login(state: AccountState, account: TelegramAccount) {
     if (state.step == LoginStep.PHONE || state.error.isNotEmpty() && state.step == LoginStep.WAIT) {
         TextButton(account::changeKey) { Text(stringResource(R.string.tg_change_key)) }
     }
+}
+
+@Composable
+private fun KeyFields(state: AccountState, onSave: (String, String) -> Unit) {
+    var id by remember { mutableStateOf("") }
+    var hash by remember { mutableStateOf("") }
+    Field(id, { id = it }, R.string.tg_api_id, KeyboardType.Number)
+    Field(hash, { hash = it }, R.string.tg_api_hash, KeyboardType.Password)
+    Next(id.isNotBlank() && hash.isNotBlank(), state) { onSave(id, hash) }
+}
+
+/** In the menu: a spare way for the day when Telegram limits the key of the app. */
+@Composable
+fun KeyScreen(account: TelegramAccount, busy: () -> Boolean, onDone: () -> Unit) {
+    val state by account.state.collectAsStateWithLifecycle()
+    val own by account.ownKey.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    Text(stringResource(if (own) R.string.tg_key_now_own else if (account.hasBuiltInKey) R.string.tg_key_now_app else R.string.tg_key_now_none), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.tg_key_menu_intro))
+    TextButton({ runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://my.telegram.org/apps"))) } }) { Text(stringResource(R.string.tg_key_open)) }
+    KeyFields(state) { id, hash -> if (!busy() && account.setKey(id, hash)) onDone() }
+    LoginError(state.error)
+    if (own && account.hasBuiltInKey) TextButton({ if (!busy()) { account.useBuiltInKey(); onDone() } }) { Text(stringResource(R.string.tg_built_in_key)) }
 }
 
 @Composable

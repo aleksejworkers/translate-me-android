@@ -42,6 +42,7 @@ import app.translateme.ui.AppTheme
 import app.translateme.ui.BigButton
 import app.translateme.ui.Greetings
 import app.translateme.ui.Icons
+import app.translateme.ui.KeyScreen
 import app.translateme.ui.LanguagePicker
 import app.translateme.ui.MenuRow
 import app.translateme.ui.RoundButton
@@ -54,6 +55,7 @@ private enum class Screen(val title: Int) {
     TRANSLATOR(R.string.translator),
     CALL(R.string.telegram_call),
     MENU(R.string.menu),
+    KEY(R.string.tg_key_menu),
     CHECKS(R.string.checks),
     ABOUT(R.string.about);
 
@@ -101,9 +103,11 @@ class MainActivity : ComponentActivity() {
                 Screen.ABOUT -> AboutScreen(Modifier.weight(1f))
                 Screen.MENU -> Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                     MenuRow(Icons.Info, R.string.about, null) { screen = Screen.ABOUT }
+                    if (state is UiState.Ready) MenuRow(Icons.Key, R.string.tg_key_menu, R.string.tg_key_menu_note) { screen = Screen.KEY }
                     MenuRow(Icons.Pulse, R.string.checks, R.string.checks_note) { screen = Screen.CHECKS }
                     MenuRow(Icons.Share, R.string.share_log, R.string.log_note, ::shareLog)
                 }
+                Screen.KEY if state is UiState.Ready -> Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp)) { KeyScreen(model.telegram.account, model.telegram::busy) { screen = Screen.CALL } }
                 Screen.CHECKS -> Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp)) {
                     if (state is UiState.Ready) TestScreen(state, model.languages, model::run)
                     CallProbeScreen(model.callProbe, model::checkCall)
