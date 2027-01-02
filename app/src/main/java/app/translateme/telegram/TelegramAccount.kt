@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.util.Locale
 
 data class Contact(val id: Long, val name: String)
 
@@ -16,6 +17,7 @@ data class AccountState(
     val step: LoginStep = LoginStep.WAIT,
     val hint: String = "",
     val codeInApp: Boolean = false,
+    val canResend: Boolean = false,
     val busy: Boolean = false,
     val error: String = "",
     val contacts: List<Contact> = emptyList(),
@@ -23,7 +25,7 @@ data class AccountState(
 
 data class ApiKey(val id: Int, val hash: String)
 
-/** The key the owner got at my.telegram.org; it stays on the phone. */
+/** The key a user got at my.telegram.org for themselves; it stays on the phone. */
 interface KeyStore {
     var key: ApiKey?
 }
@@ -36,11 +38,18 @@ class TelegramAccount(
     private val directory: String,
     private val device: String,
     private val version: String,
+    /** The key of this app; null in builds made without it. */
+    private val builtIn: ApiKey?,
     private val onCallUpdate: (JSONObject) -> Unit,
     private val log: (String, Throwable?) -> Unit,
 ) {
     private val mutable = MutableStateFlow(AccountState())
     val state: StateFlow<AccountState> = mutable
+
+    val hasBuiltInKey get() = builtIn != null
+
+    /** The user wants to enter a key although there is one. */
+    private var askKey = false
 
     fun start() = td.start { update ->
         when (update.type) {
@@ -56,29 +65,42 @@ class TelegramAccount(
             return
         }
         keys.key = ApiKey(number, hash.trim())
+        askKey = false
+        initialize()
+    }
+
+    fun useBuiltInKey() {
+        keys.key = null
+        askKey = false
         initialize()
     }
 
     /** Back to the first step, for example after a typo in the key. */
     fun changeKey() {
+        askKey = true
         keys.key = null
         submit(td("close"))
     }
 
-    fun setPhone(phone: String) = submit(td("setAuthenticationPhoneNumber", "phone_number" to phone.filter { it.isDigit() || it == '+' }))
-    fun setCode(code: String) = submit(td("checkAuthenticationCode", "code" to code.trim()))
+    /** People write +49…, 0049… or 49…; Telegram wants the first one. */
+    fun setPhone(phone: String) = submit(td("setAuthenticationPhoneNumber", "phone_number" to "+" + phone.filter { it.isDigit() }.removePrefix("00")))
+    /** Telegram accepts another number while it waits for the code or the password. */
+    fun changePhone() = step(LoginStep.PHONE)
+    fun resendCode() = submit(td("resendAuthenticationCode"))
+    fun setCode(code: String) = submit(td("checkAuthenticationCode", "code" to code.filter { it.isDigit() }))
     fun setPassword(password: String) = submit(td("checkAuthenticationPassword", "password" to password))
     fun logOut() = submit(td("logOut"))
 
     private fun authorization(auth: JSONObject) {
         log(auth.type, null)
         when (auth.type) {
-            "authorizationStateWaitTdlibParameters" -> if (keys.key == null) step(LoginStep.KEY) else initialize()
+            "authorizationStateWaitTdlibParameters" -> if (askKey || (keys.key ?: builtIn) == null) step(LoginStep.KEY) else initialize()
             "authorizationStateWaitPhoneNumber" -> step(LoginStep.PHONE)
             "authorizationStateWaitCode" -> {
-                val type = auth.getJSONObject("code_info").getJSONObject("type").type
+                val info = auth.getJSONObject("code_info")
+                val type = info.getJSONObject("type").type
                 step(LoginStep.CODE)
-                mutable.update { it.copy(codeInApp = type == "authenticationCodeTypeTelegramMessage") }
+                mutable.update { it.copy(codeInApp = type == "authenticationCodeTypeTelegramMessage", canResend = !info.isNull("next_type")) }
             }
             "authorizationStateWaitPassword" -> step(LoginStep.PASSWORD, auth.optString("password_hint"))
             "authorizationStateReady" -> {
@@ -97,12 +119,12 @@ class TelegramAccount(
 
     /** No chats, messages or files are kept: the app needs only contacts and calls. */
     private fun initialize() {
-        val key = keys.key ?: return
+        val key = keys.key ?: builtIn ?: return
         submit(
             td(
                 "setTdlibParameters", "use_test_dc" to false, "database_directory" to directory, "files_directory" to directory,
                 "use_file_database" to false, "use_chat_info_database" to false, "use_message_database" to false, "use_secret_chats" to false,
-                "api_id" to key.id, "api_hash" to key.hash, "system_language_code" to "ru", "device_model" to device, "application_version" to version,
+                "api_id" to key.id, "api_hash" to key.hash, "system_language_code" to Locale.getDefault().language, "device_model" to device, "application_version" to version,
             ),
         )
     }

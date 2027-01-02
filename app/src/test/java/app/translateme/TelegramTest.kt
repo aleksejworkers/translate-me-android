@@ -152,7 +152,7 @@ class TelegramTest {
 
     @Test fun `signing in asks for key, phone, code and password`() {
         val keys = object : KeyStore { override var key: ApiKey? = null }
-        val account = TelegramAccount(scope, client, keys, "/dir", "phone", "1", {}, log)
+        val account = TelegramAccount(scope, client, keys, "/dir", "phone", "1", null, {}, log)
         fun at(step: LoginStep): AccountState { await("$step") { account.state.value.step == step }; return account.state.value }
         account.start()
         fake.authorization(td("authorizationStateWaitTdlibParameters"))
@@ -191,6 +191,45 @@ class TelegramTest {
         fake.authorization(td("authorizationStateClosed"))
         await("new client") { fake.clients == 2 }
         assertFalse("private data in the log", Regex("15155501|abcdef|P1").containsMatchIn(logged))
+    }
+
+    @Test fun `with the key of the app signing in starts with the phone`() {
+        val keys = object : KeyStore { override var key: ApiKey? = null }
+        val account = TelegramAccount(scope, client, keys, "/dir", "phone", "1", ApiKey(77, "f".repeat(32)), {}, log)
+        fun at(step: LoginStep) = await("$step") { account.state.value.step == step }
+        account.start()
+        fake.authorization(td("authorizationStateWaitTdlibParameters"))
+        assertEquals(77, fake.next("setTdlibParameters").getInt("api_id"))
+        fake.authorization(td("authorizationStateWaitPhoneNumber"))
+        at(LoginStep.PHONE)
+        for (written in listOf("+49 151 55501", "0049 151 55501", "4915155501")) {
+            account.setPhone(written)
+            assertEquals("+4915155501", fake.next("setAuthenticationPhoneNumber").getString("phone_number"))
+        }
+
+        val sms = JSONObject().put("type", td("authenticationCodeTypeSms", "length" to 5)).put("next_type", td("authenticationCodeTypeCall"))
+        fake.authorization(td("authorizationStateWaitCode", "code_info" to sms))
+        await("resend") { account.state.value.canResend }
+        account.resendCode()
+        fake.next("resendAuthenticationCode")
+        account.setCode(" 12-345 ")
+        assertEquals("12345", fake.next("checkAuthenticationCode").getString("code"))
+        account.changePhone()
+        at(LoginStep.PHONE)
+
+        // Somebody with an own key can still use it, and go back.
+        account.changeKey()
+        fake.next("close")
+        fake.authorization(td("authorizationStateWaitTdlibParameters"))
+        at(LoginStep.KEY)
+        account.setKey("123", "0".repeat(32))
+        assertEquals(123, fake.next("setTdlibParameters").getInt("api_id"))
+        account.changeKey()
+        fake.authorization(td("authorizationStateWaitTdlibParameters"))
+        await("no stored key") { keys.key == null && account.state.value.step == LoginStep.KEY }
+        account.useBuiltInKey()
+        assertEquals(77, fake.next("setTdlibParameters").getInt("api_id"))
+        assertFalse("the key in the log", logged.contains("ffff"))
     }
 
     @Test fun `speech is cut into frames and silence fills the gaps`() = runTest(UnconfinedTestDispatcher()) {

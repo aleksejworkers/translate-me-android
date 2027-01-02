@@ -87,7 +87,13 @@
     <string name="tg_password_hint">Hinweis: %1$s</string>
     <string name="tg_password">Passwort</string>
     <string name="tg_unsupported">Telegram verlangt einen Schritt, den die App noch nicht kann: %1$s</string>
-    <string name="tg_change_key">Anderen Schlüssel eingeben</string>
+    <string name="tg_intro">Die App ruft über Telegram in Ihrem Namen an. Sie ist unabhängig und stammt nicht von Telegram. Sie brauchen Ihre Nummer und den Code, den Telegram schickt.</string>
+    <string name="tg_built_in_key">Schlüssel der App verwenden</string>
+    <string name="tg_open_telegram">Telegram öffnen</string>
+    <string name="tg_resend">Code erneut senden</string>
+    <string name="tg_change_phone">Andere Nummer</string>
+    <string name="tg_change_key">Ich habe einen eigenen Schlüssel</string>
+    <string name="tg_error_key_blocked">Telegram akzeptiert diesen Schlüssel nicht. Geben Sie einen eigenen ein oder versuchen Sie es später.</string>
     <string name="tg_error_key">Der Schlüssel passt nicht. Prüfen Sie api_id (nur Ziffern) und api_hash (32 Zeichen).</string>
     <string name="tg_error_phone">Falsche Nummer. Beginnen Sie mit + und der Ländervorwahl.</string>
     <string name="tg_error_code">Der Code ist falsch oder abgelaufen.</string>

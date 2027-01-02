@@ -12,6 +12,13 @@ val versions = Properties().apply { rootProject.file("scripts/versions.env").inp
 val commitMinutes = providers.exec { commandLine("git", "log", "-1", "--format=%ct") }
     .standardOutput.asText.get().trim().toLong().div(60).toInt()
 
+// The project's own Telegram key, see docs/TELEGRAM_KEY.md. Without it the app asks the user for a key.
+val telegramId = providers.environmentVariable("TELEGRAM_API_ID").getOrElse("").trim()
+val telegramHash = providers.environmentVariable("TELEGRAM_API_HASH").getOrElse("").trim()
+require(telegramId.isEmpty() && telegramHash.isEmpty() || telegramId.matches(Regex("[0-9]{1,9}")) && telegramHash.matches(Regex("[0-9a-fA-F]{32}"))) {
+    "TELEGRAM_API_ID must be a number and TELEGRAM_API_HASH 32 hexadecimal characters"
+}
+
 android {
     namespace = "app.translateme"
     // The call library needs 37; targetSdk stays at the tested version.
@@ -23,6 +30,8 @@ android {
         targetSdk = 36
         versionCode = commitMinutes
         versionName = "0.2.0"
+        buildConfigField("int", "TELEGRAM_API_ID", telegramId.ifEmpty { "0" })
+        buildConfigField("String", "TELEGRAM_API_HASH", "\"$telegramHash\"")
         ndk { abiFilters += "arm64-v8a" }
     }
     buildTypes {

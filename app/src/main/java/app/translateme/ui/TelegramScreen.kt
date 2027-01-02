@@ -77,7 +77,7 @@ fun TelegramScreen(telegram: TelegramCalls, languages: Pair<Language, Language>,
 }
 
 @Composable
-private fun Login(state: AccountState, account: TelegramAccount) {
+internal fun Login(state: AccountState, account: TelegramAccount) {
     val context = LocalContext.current
     when (state.step) {
         LoginStep.KEY -> {
@@ -90,9 +90,20 @@ private fun Login(state: AccountState, account: TelegramAccount) {
             Field(id, { id = it }, R.string.tg_api_id, KeyboardType.Number)
             Field(hash, { hash = it }, R.string.tg_api_hash, KeyboardType.Ascii)
             Next(id.isNotBlank() && hash.isNotBlank(), state) { account.setKey(id, hash) }
+            if (account.hasBuiltInKey) TextButton(account::useBuiltInKey) { Text(stringResource(R.string.tg_built_in_key)) }
         }
-        LoginStep.PHONE -> Ask(R.string.tg_phone_intro, R.string.tg_phone, KeyboardType.Phone, state, onNext = account::setPhone)
-        LoginStep.CODE -> Ask(if (state.codeInApp) R.string.tg_code_app else R.string.tg_code_sms, R.string.tg_code, KeyboardType.Number, state, onNext = account::setCode)
+        LoginStep.PHONE -> {
+            Text(stringResource(R.string.tg_intro))
+            Ask(R.string.tg_phone_intro, R.string.tg_phone, KeyboardType.Phone, state, onNext = account::setPhone)
+        }
+        LoginStep.CODE -> {
+            Ask(if (state.codeInApp) R.string.tg_code_app else R.string.tg_code_sms, R.string.tg_code, KeyboardType.Number, state, onNext = account::setCode)
+            // The code comes from the service account of Telegram, its id is public and the same for everybody.
+            if (state.codeInApp) TextButton({ runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("tg://openmessage?user_id=777000"))) } }) {
+                Text(stringResource(R.string.tg_open_telegram))
+            }
+            if (state.canResend) TextButton(account::resendCode, enabled = !state.busy) { Text(stringResource(R.string.tg_resend)) }
+        }
         LoginStep.PASSWORD -> {
             if (state.hint.isNotEmpty()) Text(stringResource(R.string.tg_password_hint, state.hint))
             Ask(R.string.tg_password_intro, R.string.tg_password, KeyboardType.Password, state, onNext = account::setPassword)
@@ -100,8 +111,11 @@ private fun Login(state: AccountState, account: TelegramAccount) {
         LoginStep.UNSUPPORTED -> Text(stringResource(R.string.tg_unsupported, state.hint))
         LoginStep.WAIT, LoginStep.READY -> CircularProgressIndicator()
     }
+    if (state.step in listOf(LoginStep.CODE, LoginStep.PASSWORD, LoginStep.UNSUPPORTED)) {
+        TextButton(account::changePhone, enabled = !state.busy) { Text(stringResource(R.string.tg_change_phone)) }
+    }
     LoginError(state.error)
-    if (state.step == LoginStep.PHONE || state.step == LoginStep.CODE || state.error.isNotEmpty() && state.step != LoginStep.KEY) {
+    if (state.step == LoginStep.PHONE || state.error.isNotEmpty() && state.step == LoginStep.WAIT) {
         TextButton(account::changeKey) { Text(stringResource(R.string.tg_change_key)) }
     }
 }
@@ -128,6 +142,7 @@ private fun LoginError(error: String) {
     if (error.isEmpty()) return
     val text = when {
         error == TelegramAccount.BAD_KEY || error == "API_ID_INVALID" -> stringResource(R.string.tg_error_key)
+        error == "API_ID_PUBLISHED_FLOOD" -> stringResource(R.string.tg_error_key_blocked)
         error == "PHONE_NUMBER_INVALID" -> stringResource(R.string.tg_error_phone)
         error == "PHONE_CODE_INVALID" || error == "PHONE_CODE_EXPIRED" -> stringResource(R.string.tg_error_code)
         error == "PASSWORD_HASH_INVALID" -> stringResource(R.string.tg_error_password)

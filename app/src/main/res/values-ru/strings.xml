@@ -87,7 +87,13 @@
     <string name="tg_password_hint">Подсказка: %1$s</string>
     <string name="tg_password">Пароль</string>
     <string name="tg_unsupported">Telegram просит шаг, которого приложение пока не умеет: %1$s</string>
-    <string name="tg_change_key">Ввести другой ключ</string>
+    <string name="tg_intro">Приложение звонит через Telegram от вашего имени. Это независимое приложение, его делает не Telegram. Понадобятся ваш номер и код, который пришлёт Telegram.</string>
+    <string name="tg_built_in_key">Использовать ключ приложения</string>
+    <string name="tg_open_telegram">Открыть Telegram</string>
+    <string name="tg_resend">Прислать код ещё раз</string>
+    <string name="tg_change_phone">Другой номер</string>
+    <string name="tg_change_key">У меня есть свой ключ</string>
+    <string name="tg_error_key_blocked">Telegram не принимает этот ключ. Введите свой или попробуйте позже.</string>
     <string name="tg_error_key">Ключ не подходит. Проверьте api_id (только цифры) и api_hash (32 знака).</string>
     <string name="tg_error_phone">Неверный номер. Начните с + и кода страны.</string>
     <string name="tg_error_code">Код неверный или устарел.</string>
